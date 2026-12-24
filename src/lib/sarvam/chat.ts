@@ -8,9 +8,9 @@ import { translateFormal } from "./translate";
 
 type Message = { role: "system" | "user" | "assistant"; content: string };
 
-/** Asks sarvam-105b for JSON matching `schema`. Retries once if the answer is invalid. */
+/** Asks sarvam-105b for JSON matching `schema`. Tries again up to twice, because it sometimes leaves fields empty. */
 export async function chatStructured<T>(name: string, schema: z.ZodType<T>, messages: Message[]): Promise<T> {
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < 3; attempt++) {
     const response = await callSarvam("chat", 45, (options) =>
       sarvam().chat.completionsV2(
         {

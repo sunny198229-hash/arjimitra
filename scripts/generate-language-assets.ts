@@ -52,21 +52,32 @@ async function translateWithChat(language: Language, source: Messages): Promise<
       { role: "user", content: JSON.stringify(source) },
     ],
   });
-  return JSON.parse(response.choices[0]?.message.content ?? "{}");
+  try {
+    return JSON.parse(response.choices[0]?.message.content ?? "{}");
+  } catch {
+    return {}; // A cut-off answer. The translation model does these lines.
+  }
 }
 
 async function translateLines(language: Language, source: Messages): Promise<Messages> {
-  const result: Messages = {};
-  for (const [key, input] of Object.entries(source)) {
-    const { translated_text } = await client.text.translate({
-      input,
-      model: "sarvam-translate:v1",
-      source_language_code: "en-IN",
-      target_language_code: language.code as "ur-IN",
-    });
-    result[key] = translated_text;
-  }
-  return result;
+  const entries = Object.entries(source);
+  if (entries.length === 0) return {};
+  // One request for all lines keeps us under the rate limit. If a line break is lost, halve and try again.
+  const { translated_text } = await client.text.translate({
+    input: entries.map(([, text]) => text).join("\n"),
+    model: "sarvam-translate:v1",
+    source_language_code: "en-IN",
+    target_language_code: language.code as "ur-IN",
+    speaker_gender: "Male", // The general form in Hindi and Urdu. The default speaks to women only.
+  });
+  const lines = translated_text.split("\n").filter((line) => line.trim());
+  if (lines.length === entries.length) return Object.fromEntries(entries.map(([key], i) => [key, lines[i]!]));
+  if (entries.length === 1) return { [entries[0]![0]]: translated_text.replace(/\s+/g, " ") };
+  const half = Math.ceil(entries.length / 2);
+  return {
+    ...(await translateLines(language, Object.fromEntries(entries.slice(0, half)))),
+    ...(await translateLines(language, Object.fromEntries(entries.slice(half)))),
+  };
 }
 
 /** Uses the real danda, and drops a full stop the English does not have (button labels). */
@@ -113,9 +124,12 @@ async function buildName(language: Language) {
 }
 
 mkdirSync(namesDir, { recursive: true });
-const results = await Promise.allSettled(
-  (LANGUAGES as readonly Language[]).flatMap((l) => (l.code === "en-IN" ? [buildName(l)] : [buildMessages(l), buildName(l)])),
-);
+const results: PromiseSettledResult<void>[] = [];
+const waiting = [...(LANGUAGES as readonly Language[])];
+while (waiting.length > 0) {
+  const group = waiting.splice(0, 4);
+  results.push(...(await Promise.allSettled(group.flatMap((l) => (l.code === "en-IN" ? [buildName(l)] : [buildMessages(l), buildName(l)])))));
+}
 writeJson(reviewFile, needsReview);
 for (const r of results) {
   if (r.status === "rejected") {

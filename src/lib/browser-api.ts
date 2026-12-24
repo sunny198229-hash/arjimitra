@@ -1,5 +1,6 @@
 import type { LanguageCode } from "@/config/languages";
 import { AppError, isErrorCode, type ErrorCode } from "./errors";
+import type { Explanation, PaperAnswer } from "./paper";
 
 async function post<T>(path: string, body: FormData | object, timeoutMs: number, signal?: AbortSignal): Promise<T> {
   if (!navigator.onLine) throw new AppError("offline");
@@ -37,6 +38,43 @@ export async function getReply(text: string, language: LanguageCode): Promise<st
 
 export async function getSpeech(text: string, language: LanguageCode, speakIn: LanguageCode, signal: AbortSignal): Promise<string[]> {
   return (await post<{ audio: string[] }>("/api/speak", { text, language, speakIn }, 60_000, signal)).audio;
+}
+
+export type ExplainedPaper = { explanation: Explanation; lines: string[]; partial: boolean };
+
+const POLL_MS = 3_000;
+const MAX_READING_MS = 180_000;
+
+/** Sends a paper to be read and returns the job ID. */
+export async function sendPaper(file: Blob, signal: AbortSignal): Promise<string> {
+  const form = new FormData();
+  form.set("file", file, "paper");
+  return (await post<{ jobId: string }>("/api/paper/read", form, 90_000, signal)).jobId;
+}
+
+/** Waits until every page has been read. */
+export async function waitForPaper(jobId: string, signal: AbortSignal, onProgress: (read: number, total: number) => void): Promise<void> {
+  for (const started = Date.now(); Date.now() - started < MAX_READING_MS; ) {
+    await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+    signal.throwIfAborted();
+    const status = await post<{ state: string; pagesRead: number; pagesTotal: number }>("/api/paper/status", { jobId }, 20_000, signal);
+    onProgress(status.pagesRead, status.pagesTotal);
+    if (status.state === "done") return;
+  }
+  throw new AppError("timeout");
+}
+
+export async function explainPaper(jobId: string, language: LanguageCode, signal: AbortSignal): Promise<ExplainedPaper> {
+  return post<ExplainedPaper>("/api/paper/explain", { jobId, language }, 120_000, signal);
+}
+
+export async function askAboutPaper(
+  lines: string[],
+  question: string,
+  history: { question: string; answer: string }[],
+  language: LanguageCode,
+): Promise<PaperAnswer> {
+  return post<PaperAnswer>("/api/paper/ask", { lines, question, history, language }, 120_000);
 }
 
 export function toErrorCode(error: unknown): ErrorCode {

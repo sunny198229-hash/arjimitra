@@ -1,0 +1,180 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { LanguageCode } from "@/config/languages";
+import { askAboutPaper, toErrorCode, type ExplainedPaper } from "@/lib/browser-api";
+import type { ErrorCode } from "@/lib/errors";
+import type { Fact, PaperAnswer } from "@/lib/paper";
+import { ErrorMessage } from "./AppScreen";
+import { useLanguage, type MessageKey } from "./LanguageProvider";
+import { ListenButton } from "./ListenButton";
+import { useSpeech } from "./SpeechProvider";
+import { VoiceInput } from "./VoiceInput";
+
+type Turn = PaperAnswer & { question: string };
+type Props = { paper: ExplainedPaper; language: LanguageCode; onAnother: () => void };
+
+export function PaperResult({ paper, language, onAnother }: Props) {
+  const { t } = useLanguage();
+  const speech = useSpeech();
+  const { explanation: e, lines, partial } = paper;
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [asking, setAsking] = useState<string | null>(null);
+  const [error, setError] = useState<ErrorCode | null>(null);
+
+  const spoken = useMemo(() => {
+    const say = (key: MessageKey, text?: string) => `${t(key)}: ${text || t("notInPaper")}`;
+    return [
+      ...(e.scam.length ? [t("scamWarning"), ...e.scam.map((s) => t(`scam_${s.kind}`)), t("scamCheck")] : []),
+      ...(partial ? [t("partialPaper")] : []),
+      e.about,
+      say("whoSent", e.sender?.text),
+      say("whatTheyWant", e.wants.map((w) => w.text).join("\n")),
+      say("lastDate", e.lastDate?.text),
+      say("amount", e.amount?.text),
+      ...(e.next.length ? [say("whatNext", e.next.join("\n"))] : []),
+    ].join("\n");
+  }, [e, partial, t]);
+
+  // Speak once by itself: many people using this cannot read the screen.
+  const { speak } = speech;
+  const spokenOnce = useRef(false);
+  useEffect(() => {
+    if (spokenOnce.current) return;
+    spokenOnce.current = true;
+    speak(spoken);
+  }, [speak, spoken]);
+
+  function answerText(answer: PaperAnswer): string {
+    const text = answer.inPaper ? answer.answer || answer.sources.join("\n") : `${t("notInPaper")}\n${answer.answer}`.trim();
+    // Someone may only hear this answer, so it must not repeat a scammer's demand without the warning.
+    return e.scam.length ? `${t("scamWarning")}\n${text}` : text;
+  }
+
+  async function ask(question: string) {
+    setAsking(question);
+    try {
+      const history = turns.slice(-3).map(({ question, answer }) => ({ question, answer }));
+      const answer = await askAboutPaper(lines, question, history, language);
+      setTurns((all) => [...all, { question, ...answer }]);
+      speech.speak(answerText(answer));
+    } catch (cause) {
+      setError(toErrorCode(cause));
+    } finally {
+      setAsking(null);
+    }
+  }
+
+  return (
+    <>
+      {e.scam.length > 0 && (
+        <section role="alert" className="mt-4 rounded-xl border-4 border-alert bg-white p-4">
+          <h1 className="text-2xl font-bold text-alert">{t("scamWarning")}</h1>
+          {e.scam.map(({ kind, source }) => (
+            <div key={kind} className="mt-3">
+              <p className="text-xl font-semibold">{t(`scam_${kind}`)}</p>
+              <Source text={source} />
+            </div>
+          ))}
+          <p className="mt-4 text-xl">{t("scamCheck")}</p>
+        </section>
+      )}
+
+      <section className="mt-5">
+        <h1 className="text-xl font-bold text-muted">{t("aboutPaper")}</h1>
+        <p className="mt-1 text-2xl leading-relaxed">{e.about}</p>
+        <div className="mt-4">
+          <ListenButton text={spoken} />
+        </div>
+        {partial && <p className="mt-4 rounded-xl border-2 border-marigold bg-white p-4 font-semibold">{t("partialPaper")}</p>}
+        <ErrorMessage code={speech.error} />
+      </section>
+
+      <dl className="mt-6 space-y-3">
+        <Item label="lastDate" facts={[e.lastDate]} large />
+        <Item label="amount" facts={[e.amount]} large />
+        <Item label="whatTheyWant" facts={e.wants.length ? e.wants : [null]} />
+        <Item label="whoSent" facts={[e.sender]} />
+      </dl>
+
+      <section className="mt-6">
+        {e.next.length > 0 && (
+          <>
+            <h2 className="text-xl font-bold text-muted">{t("whatNext")}</h2>
+            <ol className="mt-2 list-decimal space-y-2 ps-7 text-xl">
+              {e.next.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </>
+        )}
+        <p className="mt-4 text-muted">{t("checkMistakes")}</p>
+      </section>
+
+      <section className="mt-8 border-t-2 border-line pt-6">
+        <h2 className="mb-5 text-2xl font-bold">{t("askPaper")}</h2>
+        {turns.map((turn, i) => (
+          <article key={i} className="mb-5 rounded-xl border-2 border-line bg-white p-4">
+            <h3 className="font-semibold text-muted">{t("youSaid")}</h3>
+            <p dir="auto" className="text-lg break-words">
+              {turn.question}
+            </p>
+            <h3 className="mt-3 font-semibold text-muted">{t("answer")}</h3>
+            <p className="mb-3 text-xl leading-relaxed whitespace-pre-line">{answerText(turn)}</p>
+            {turn.sources.map((source) => (
+              <Source key={source} text={source} />
+            ))}
+            <div className="mt-4">
+              <ListenButton text={answerText(turn)} />
+            </div>
+          </article>
+        ))}
+        {asking && (
+          <p dir="auto" className="mb-5 text-lg break-words">
+            {asking}
+          </p>
+        )}
+        <VoiceInput
+          language={language}
+          busy={asking ? t("thinking") : null}
+          onStart={() => setError(null)}
+          onText={ask}
+          onError={setError}
+        />
+        <ErrorMessage code={error} />
+      </section>
+
+      <button type="button" onClick={onAnother} className="mt-8 min-h-14 w-full rounded-xl border-2 border-leaf bg-white text-lg font-bold text-leaf active:bg-counter">
+        {t("anotherPaper")}
+      </button>
+    </>
+  );
+}
+
+function Item({ label, facts, large }: { label: MessageKey; facts: (Fact | null)[]; large?: boolean }) {
+  const { t } = useLanguage();
+  return (
+    <div className="rounded-xl border-2 border-line bg-white p-4">
+      <dt className="font-semibold text-muted">{t(label)}</dt>
+      {facts.map((fact, i) => (
+        <dd key={i} className={i > 0 ? "mt-4 border-t-2 border-line pt-3" : undefined}>
+          <p className={fact ? `font-bold ${large ? "text-3xl" : "text-xl"}` : "text-xl"}>{fact ? fact.text : t("notInPaper")}</p>
+          {fact && <Source text={fact.source} />}
+        </dd>
+      ))}
+    </div>
+  );
+}
+
+/** The paper's own words, never translated. */
+function Source({ text }: { text: string }) {
+  const { t } = useLanguage();
+  return (
+    <figure className="mt-2 border-s-4 border-marigold ps-3">
+      <figcaption className="text-base text-muted">{t("writtenInPaper")}</figcaption>
+      <blockquote dir="auto" className="text-lg break-words">
+        {text}
+      </blockquote>
+    </figure>
+  );
+}

@@ -20,7 +20,7 @@ export default function LanguagePage() {
   async function choose(code: LanguageCode) {
     audio.current?.pause();
     await chooseLanguage(code);
-    router.push("/test");
+    router.push("/paper");
   }
 
   return (

@@ -17,6 +17,19 @@ export function splitText(text: string, max: number): string[] {
   return chunks;
 }
 
+/** Splits text into its sentences. */
+export function splitSentences(text: string): string[] {
+  const sentences: string[] = [];
+  let from = 0;
+  for (const match of text.matchAll(SENTENCE_END)) {
+    const end = match.index + match[0].length;
+    if (ABBREVIATION.test(text.slice(from, end))) continue;
+    sentences.push(text.slice(from, end).trim());
+    from = end;
+  }
+  return [...sentences, text.slice(from).trim()].filter(Boolean);
+}
+
 function sentenceCut(text: string, max: number): number {
   let cut = 0;
   for (const match of text.matchAll(SENTENCE_END)) {

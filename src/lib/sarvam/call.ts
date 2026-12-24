@@ -1,6 +1,6 @@
 import "server-only";
 import { SarvamAIClient, SarvamAIError, SarvamAITimeoutError } from "sarvamai";
-import { AppError } from "../errors";
+import { AppError, type ErrorCode } from "../errors";
 
 type CallOptions = { timeoutInSeconds: number; maxRetries: 0 };
 
@@ -47,7 +47,7 @@ export async function callSarvam<T>(
   }
 }
 
-export function classify(error: unknown): { code: "no_credit" | "busy" | "timeout" | "service"; retry: boolean } {
+export function classify(error: unknown): { code: ErrorCode; retry: boolean } {
   if (error instanceof SarvamAITimeoutError) return { code: "timeout", retry: false };
   if (!(error instanceof SarvamAIError)) return { code: "service", retry: false };
   const status = error.statusCode;
@@ -56,6 +56,9 @@ export function classify(error: unknown): { code: "no_credit" | "busy" | "timeou
     if (bodyOf(error).code === "seat_budget_exhausted_error") return { code: "no_credit", retry: false };
     return { code: "busy", retry: true };
   }
+  // Document AI codes for damaged, locked or oversized files.
+  if (status === 413) return { code: "paper_too_large", retry: false };
+  if (status === 400 && bodyOf(error).code?.startsWith("INPUT_")) return { code: "paper_unreadable", retry: false };
   if (status === 503) return { code: "busy", retry: true };
   // No status means the connection failed before Sarvam answered.
   if (status === undefined || status === 500 || status === 502) return { code: "service", retry: true };
@@ -71,12 +74,14 @@ function waitTime(error: unknown, attempt: number): number {
 
 function bodyOf(error: unknown): { code?: string; request_id?: string } {
   const body = error instanceof SarvamAIError ? (error.body as { error?: unknown } | undefined) : undefined;
-  return body && typeof body === "object" && body.error && typeof body.error === "object" ? body.error : {};
+  if (!body || typeof body !== "object") return {};
+  // Speech and text errors are nested under "error". Document AI puts the same fields at the top.
+  return body.error && typeof body.error === "object" ? body.error : (body as { code?: string; request_id?: string });
 }
 
 function requestIdOf(result: unknown): unknown {
-  const r = result as { request_id?: unknown; id?: unknown } | null;
-  return r?.request_id ?? r?.id;
+  const r = result as { request_id?: unknown; id?: unknown; job_id?: unknown } | null;
+  return r?.request_id ?? r?.id ?? r?.job_id;
 }
 
 function log(entry: Record<string, unknown>) {

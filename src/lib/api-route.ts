@@ -3,10 +3,9 @@ import { z } from "zod";
 import { AppError } from "./errors";
 import { createRateLimiter } from "./rate-limit";
 
-const allow = createRateLimiter(40);
-
 /** Wraps a route: same-site only, rate limited, and errors returned as a code the browser can explain. */
-export function apiRoute(handler: (request: Request) => Promise<unknown>) {
+export function apiRoute(handler: (request: Request) => Promise<unknown>, perMinute = 20) {
+  const allow = createRateLimiter(perMinute);
   return async function POST(request: Request): Promise<Response> {
     try {
       if (request.headers.get("sec-fetch-site") === "cross-site") return Response.json({ error: "service" }, { status: 403 });

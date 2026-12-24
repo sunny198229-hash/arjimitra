@@ -1,6 +1,7 @@
 import "server-only";
 import type { SarvamAI } from "sarvamai";
 import { getLanguage, type LanguageCode } from "../../config/languages";
+import { maskAadhaar } from "../aadhaar";
 import { AppError } from "../errors";
 import { toSarvamCode } from "../language-codes";
 import { splitText } from "../split-text";
@@ -25,7 +26,7 @@ export async function transcribe(audio: Blob, code: LanguageCode): Promise<strin
   );
   const transcript = response.transcript.trim();
   if (!transcript) throw new AppError("no_speech");
-  return transcript;
+  return maskAadhaar(transcript);
 }
 
 /** Speaks text and returns base64 MP3 parts, in order. */

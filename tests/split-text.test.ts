@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { splitText } from "@/lib/split-text";
+import { splitSentences, splitText } from "@/lib/split-text";
 
 const squash = (s: string) => s.replace(/\s+/g, "");
+
+describe("splitSentences", () => {
+  it("splits at sentence ends but not after Rs.", () => {
+    expect(splitSentences("Pay Rs. 500.50 now. Call us. Thanks")).toEqual(["Pay Rs. 500.50 now.", "Call us.", "Thanks"]);
+    expect(splitSentences("आज भरें। कल नहीं।")).toEqual(["आज भरें।", "कल नहीं।"]);
+  });
+});
 
 describe("splitText", () => {
   it("leaves short text alone and drops empty text", () => {

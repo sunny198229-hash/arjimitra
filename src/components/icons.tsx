@@ -34,3 +34,16 @@ export const GlobeIcon = ({ size }: { size?: number }) => (
     <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
   </Icon>
 );
+
+export const CameraIcon = ({ size }: { size?: number }) => (
+  <Icon size={size}>
+    <path d="M3 8h4l2-3h6l2 3h4v11H3z" />
+    <circle cx="12" cy="13" r="3.5" />
+  </Icon>
+);
+
+export const FileIcon = ({ size }: { size?: number }) => (
+  <Icon size={size}>
+    <path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" />
+  </Icon>
+);

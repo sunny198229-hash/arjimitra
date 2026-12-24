@@ -11,6 +11,9 @@ export const ERROR_CODES = [
   "busy",
   "too_many_requests",
   "speech_unavailable",
+  "paper_type",
+  "paper_too_large",
+  "paper_unreadable",
   "service",
 ] as const;
 
@@ -25,6 +28,9 @@ const HTTP_STATUS: Partial<Record<ErrorCode, number>> = {
   busy: 503,
   too_many_requests: 429,
   speech_unavailable: 422,
+  paper_type: 415,
+  paper_too_large: 413,
+  paper_unreadable: 422,
 };
 
 export class AppError extends Error {
