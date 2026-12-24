@@ -89,7 +89,11 @@ export function useNavHistory(): NavButtons {
 
 function Tracker({ goingRef, onVisit }: { goingRef: { current: number }; onVisit: (url: string, move: Move, saved: boolean) => void }) {
   const path = usePathname();
-  const query = useSearchParams().toString();
+  const params = useSearchParams();
+  const query = params.toString();
+  // A sample is a screen of its own, though its address differs only after the question mark.
+  const screen = `${path}#${params.get("sample") ?? ""}`;
+  const opened = useRef(screen);
   const url = query ? `${path}?${query}` : path;
   const move = useRef<Move | null>(null);
   const first = useRef(true);
@@ -140,9 +144,12 @@ function Tracker({ goingRef, onVisit }: { goingRef: { current: number }; onVisit
   }, [url, goingRef, onVisit]);
 
   // Every screen starts at its top, below the header. A link to a part of a page goes to that part.
+  // The first one is at its top already, and may have been scrolled before this code was ready.
   useEffect(() => {
+    if (opened.current === screen) return;
+    opened.current = screen;
     if (!location.hash) window.scrollTo(0, 0);
-  }, [path]);
+  }, [screen]);
 
   return null;
 }

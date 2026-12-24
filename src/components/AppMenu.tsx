@@ -134,7 +134,17 @@ export function AppMenu({ className }: { className: string }) {
                 </ul>
               </section>
             )}
-            <p className="mt-auto px-3 pt-6 text-sm text-muted">{t("savedLocally")}</p>
+            <div className="mt-auto pt-6">
+              <p className="px-3 text-sm text-muted">{t("savedLocally")}</p>
+              <div className="mt-1 flex flex-wrap text-base text-leaf">
+                <Link href="/privacy" onClick={close} className="flex min-h-11 items-center px-3 underline underline-offset-4">
+                  {t("privacyShort")}
+                </Link>
+                <Link href="/terms" onClick={close} className="flex min-h-11 items-center px-3 underline underline-offset-4">
+                  {t("termsShort")}
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </div>

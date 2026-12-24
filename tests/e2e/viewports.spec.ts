@@ -4,7 +4,7 @@ import { expect, fits, test } from "./app";
 /** Every screen, on every size of phone, tablet and laptop, in a long script and in one that runs right to left. */
 const SIZES = [[320, 568], [360, 800], [390, 844], [430, 932], [768, 1024], [1440, 900]] as const;
 const PAGES = {
-  ramesh: ["/", "/understand", "/understand?sample=water-bill", "/understand/demo-scam", "/form", "/form/demo-bank", "/form/demo-bank?step=6&tab=form", "/form/demo-electricity", "/letter", "/history", "/login"],
+  ramesh: ["/", "/understand", "/understand?sample=water-bill", "/understand/demo-scam", "/form", "/form/demo-bank", "/form/demo-bank?step=6&tab=form", "/form/demo-electricity", "/letter", "/history", "/login", "/privacy", "/terms"],
   sunita: ["/understand/demo-water", "/letter/demo-letter"],
 };
 

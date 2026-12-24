@@ -22,7 +22,7 @@ const leaks = (page: Page) =>
   }, SAME.source);
 
 const PATHS = {
-  ramesh: ["/", "/understand", "/understand?sample=water-bill", "/understand/demo-scam", "/form", "/form/demo-bank", "/form/demo-bank?step=11", "/form/demo-bank?step=6&tab=form", "/form/demo-electricity", "/letter", "/history", "/login"],
+  ramesh: ["/", "/understand", "/understand?sample=water-bill", "/understand/demo-scam", "/form", "/form/demo-bank", "/form/demo-bank?step=11", "/form/demo-bank?step=6&tab=form", "/form/demo-electricity", "/letter", "/history", "/login", "/privacy", "/terms"],
   sunita: ["/letter/demo-letter"],
 };
 

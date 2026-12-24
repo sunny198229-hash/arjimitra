@@ -37,7 +37,7 @@ test("the electricity form goes from empty to filled, and wrong answers are expl
 
 test("Aadhaar-like numbers are masked", async ({ page }) => {
   await open(page, "/form");
-  await page.getByRole("button", { name: "Open a savings account" }).click();
+  await page.locator("[data-sample=bank]").click();
   await expect(page.locator("[data-progress]")).toBeVisible();
   await say(page, "2345 6789 0124");
   await expect(page.locator("[data-confirm]")).toContainText("0124");

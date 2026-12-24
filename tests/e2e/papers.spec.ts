@@ -2,7 +2,7 @@ import { expect, fits, open, say, test } from "./app";
 
 test("the fake notice shows a warning, the exact lines, and no reply button", async ({ page }) => {
   await open(page, "/");
-  await page.getByRole("link", { name: /Fake electricity notice/ }).click();
+  await page.locator("main").getByRole("link", { name: /Fake electricity notice/ }).click();
   await page.getByRole("button", { name: "Explain", exact: false }).first().click();
   await expect(page).toHaveURL(/\/understand\/[0-9a-f-]{36}/);
   await expect(page.getByText("discom.urgent99@okaxis").first()).toBeVisible();
