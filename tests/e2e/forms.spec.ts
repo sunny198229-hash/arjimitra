@@ -17,6 +17,7 @@ test("the electricity form goes from empty to filled, and wrong answers are expl
 
   // Skipping a needed detail never counts as filled.
   await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.locator("[data-badge=pending]:visible")).toContainText("5 / 9 — 1 pending");
   await page.getByRole("button", { name: "Single phase", exact: false }).click();
   await yes(page);
   await fill(page, "3");

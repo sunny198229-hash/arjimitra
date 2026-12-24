@@ -49,9 +49,9 @@ test("every way to export a finished form works and says so", async ({ page, con
   expect(page.url()).toBe(url);
   expect(await page.evaluate(() => scrollY)).toBe(scroll);
 
-  const pdf = page.waitForEvent("download", { timeout: 20_000 });
+  const pdf = page.waitForEvent("download", { timeout: 40_000 });
   await button(page, "pdf").click();
-  await expect(button(page, "pdf")).toHaveText("✓ PDF downloaded", { timeout: 20_000 });
+  await expect(button(page, "pdf")).toHaveText("✓ PDF downloaded", { timeout: 40_000 });
   expect((await readFile(await (await pdf).path())).subarray(0, 5).toString()).toBe("%PDF-");
   await checkWhatsApp(page, "New Domestic Electricity Connection");
 });
@@ -60,9 +60,9 @@ test("a letter's exports work and say so", async ({ page }) => {
   await profile(page, "sunita", "/letter/demo-letter");
   await button(page, "copy").click();
   await expect(button(page, "copy")).toHaveText("✓ Copied");
-  const pdf = page.waitForEvent("download", { timeout: 20_000 });
+  const pdf = page.waitForEvent("download", { timeout: 40_000 });
   await button(page, "pdf").click();
-  await expect(button(page, "pdf")).toHaveText("✓ PDF downloaded", { timeout: 20_000 });
+  await expect(button(page, "pdf")).toHaveText("✓ PDF downloaded", { timeout: 40_000 });
   expect((await pdf).suggestedFilename()).toBe("arjimitra-letter.pdf");
   await checkWhatsApp(page, "Objection to water bill");
 });

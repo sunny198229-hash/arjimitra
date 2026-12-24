@@ -15,11 +15,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <SpeechProvider>
       <ToastProvider>
-      <div className="flex min-h-[100dvh] flex-col">
-        <AppHeader />
-        <main className={`min-w-0 flex-1 ${filling ? "" : "pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0"}`}>{children}</main>
-        {!filling && <BottomNav />}
-      </div>
+        <div className="flex min-h-[100dvh] flex-col">
+          <AppHeader />
+          <main className={`min-w-0 flex-1 ${filling ? "" : "pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0"}`}>{children}</main>
+          {!filling && <BottomNav />}
+        </div>
       </ToastProvider>
       <ConsentDialog />
     </SpeechProvider>

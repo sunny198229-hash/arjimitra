@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 import { getLanguage, langTag, type LanguageCode } from "@/config/languages";
 import type { FormField, FormProgress, FormValues } from "@/lib/form-values";
 import type { FormDefinition } from "@/lib/forms";
-import { CheckIcon } from "./icons";
+import { CheckIcon, PenIcon } from "./icons";
+import { PendingBadge } from "./PendingBadge";
 import { useLanguage } from "./LanguageProvider";
 
 type Props = {
@@ -47,7 +48,12 @@ export function FormSheet({ form, subtitle, labelOf, values, progress, active, f
       {progress.state === "complete" && (
         <p className="stamp mx-auto mt-5 w-fit rounded-md border-4 border-emerald-700 px-3 py-0.5 text-lg font-black tracking-wide text-emerald-700">FILLED ✓</p>
       )}
-      <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+      {progress.skipped.length > 0 && (
+        <div lang={langTag(language)} dir={dir} className="no-print mt-5 flex justify-center">
+          <PendingBadge progress={progress} onFill={() => onEdit(form.fields.indexOf(progress.skipped[0]!))} />
+        </div>
+      )}
+      <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {form.fields.map((field, index) => {
           const value = values[field.id];
           const flashing = flash?.id === field.id;
@@ -64,16 +70,17 @@ export function FormSheet({ form, subtitle, labelOf, values, progress, active, f
                 className={`block min-h-20 w-full rounded-lg border p-3 text-start ${active === field.id ? "border-amber-400 bg-amber-50" : "border-stone-300"} ${flashing ? "field-flash" : ""}`}
               >
                 <span className="flex items-start justify-between gap-2">
-                  <span className="min-w-0">
+                  <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{field.label}</span>
                     {language !== "en-IN" && (
-                      <span lang={langTag(language)} dir={dir} className="block text-sm text-muted">
+                      <span lang={langTag(language)} dir={dir} data-own-label className="mt-0.5 block text-xs leading-snug break-words text-stone-600 rtl:leading-relaxed">
                         {labelOf(field)}
                       </span>
                     )}
                   </span>
-                  <span lang={langTag(language)} className="no-print shrink-0 rounded-full bg-counter px-2 text-sm text-muted">
-                    {t("tapToEdit")}
+                  <span lang={langTag(language)} className="no-print shrink-0 rounded-full bg-counter p-1.5 text-leaf">
+                    <PenIcon size={16} />
+                    <span className="sr-only">{t("tapToEdit")}</span>
                   </span>
                 </span>
                 <span className="mt-1 flex min-h-7 items-center gap-2 border-b border-dotted border-stone-500 text-lg font-bold break-words">

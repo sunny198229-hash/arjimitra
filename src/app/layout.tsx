@@ -9,6 +9,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "ArjiMitra",
   description: "Speak in your language. Get help with papers, forms and letters.",
+  manifest: "/manifest.json",
   icons: { icon: "/icon-192.png", apple: "/icon-192.png" },
   appleWebApp: { capable: true, title: "ArjiMitra", statusBarStyle: "default" },
 };

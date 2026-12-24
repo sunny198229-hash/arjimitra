@@ -12,9 +12,6 @@ const config: NextConfig = {
       { source: "/paper", destination: "/understand", permanent: false },
     ];
   },
-  async rewrites() {
-    return [{ source: "/manifest.json", destination: "/manifest.webmanifest" }];
-  },
   async headers() {
     return [
       {

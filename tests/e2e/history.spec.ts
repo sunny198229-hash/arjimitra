@@ -57,7 +57,9 @@ test("guest work stays on this device, and private work goes with the tab", asyn
 
 test("the manifest and old addresses work", async ({ page, request }) => {
   const manifest = await request.get("/manifest.json");
-  expect(await manifest.json()).toMatchObject({ name: "ArjiMitra", display: "standalone" });
+  expect(await manifest.json()).toMatchObject({ name: "ArjiMitra", display: "standalone", theme_color: "#1E2A69" });
+  for (const file of ["/icon-192.png", "/icon-512.png", "/sw.js"]) expect((await request.get(file)).status(), file).toBe(200);
   await open(page, "/home");
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/manifest.json");
   await expect(page).toHaveURL(/\/$/);
 });

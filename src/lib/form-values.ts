@@ -124,12 +124,21 @@ export function readConfirmation(text: string): "yes" | "no" | null {
 }
 
 export type FormValues = Record<string, string>;
-export type FormProgress = { filled: number; total: number; pending: FormField[]; state: "started" | "pending" | "complete" };
+export type FormProgress = {
+  filled: number;
+  total: number;
+  /** Required fields without a value */
+  pending: FormField[];
+  /** Those of them the person has already been asked about */
+  skipped: FormField[];
+  state: "started" | "pending" | "complete";
+};
 
 /** `visited` holds the fields already answered or skipped. A form is complete only when every required field has a value. */
 export function formProgress(fields: FormField[], values: FormValues, visited: readonly string[]): FormProgress {
   const filled = fields.filter((field) => values[field.id]).length;
   const pending = fields.filter((field) => !field.optional && !values[field.id]);
   const seenAll = fields.every((field) => values[field.id] || visited.includes(field.id));
-  return { filled, total: fields.length, pending, state: pending.length === 0 && seenAll ? "complete" : seenAll ? "pending" : "started" };
+  const skipped = pending.filter((field) => visited.includes(field.id));
+  return { filled, total: fields.length, pending, skipped, state: pending.length === 0 && seenAll ? "complete" : seenAll ? "pending" : "started" };
 }

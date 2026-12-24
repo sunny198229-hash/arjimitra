@@ -17,6 +17,7 @@ import { FormSheet } from "./FormSheet";
 import { HelpIcon, PenIcon } from "./icons";
 import { useLanguage, type MessageKey } from "./LanguageProvider";
 import { ListenButton } from "./ListenButton";
+import { PendingBadge } from "./PendingBadge";
 import { useSession } from "./SessionProvider";
 import { useSpeech } from "./SpeechProvider";
 import { VoiceInput } from "./VoiceInput";
@@ -182,11 +183,12 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
   }
 
   const listenTo = asking ? null : (confirming ?? question);
-  const last = flash && form.fields.find((f) => f.id === flash.id);
+  // On phones: the last answer as it now stands on the form.
+  const mini = form.fields.find((f) => f.id === flash?.id) ?? field;
 
   return (
     <div className="lg:grid lg:h-[calc(100dvh-3.5rem)] lg:grid-cols-[46fr_54fr]">
-      <nav className="no-print sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-line bg-counter p-2 lg:hidden">
+      <nav className="no-print sticky top-14 z-10 grid grid-cols-2 gap-1 border-b border-line bg-counter p-2 lg:hidden">
         {(["clerk", "form"] as const).map((name) => (
           <button
             key={name}
@@ -201,10 +203,10 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
         ))}
       </nav>
 
-      <section className={`no-print bg-counter px-4 pt-4 pb-10 lg:block lg:overflow-y-auto lg:px-8 ${tab === "clerk" ? "" : "hidden"}`}>
+      <section className={`no-print bg-counter px-4 pt-4 pb-20 lg:block lg:overflow-y-auto lg:px-8 lg:pb-10 ${tab === "clerk" ? "" : "hidden"}`}>
         <div className="mx-auto max-w-lg">
           <div className="flex items-center justify-between gap-2">
-            <button type="button" disabled={step === 1} onClick={() => go(step - 1)} className="min-h-12 rounded-lg px-2 font-bold text-leaf disabled:text-muted">
+            <button type="button" disabled={step === 1} onClick={() => go(step - 1)} className="min-h-12 min-w-14 rounded-lg px-2 font-bold text-leaf disabled:text-muted">
               <span aria-hidden="true" className="rtl:hidden">← </span>
               {t("previous")}
             </button>
@@ -214,7 +216,7 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
               </span>{" "}
               {t("filled")}
             </p>
-            <button type="button" disabled={step === total + 1} onClick={() => go(step + 1)} className="min-h-12 rounded-lg px-2 font-bold text-leaf disabled:text-muted">
+            <button type="button" disabled={step === total + 1} onClick={() => go(step + 1)} className="min-h-12 min-w-14 rounded-lg px-2 font-bold text-leaf disabled:text-muted">
               {t("next")}
               <span aria-hidden="true" className="rtl:hidden"> →</span>
             </button>
@@ -222,6 +224,12 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
           <div className="mt-1 h-2 overflow-hidden rounded-full bg-[#E8E4DC]">
             <div className="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-600 transition-all duration-500 ease-out" style={{ width: `${(progress.filled / total) * 100}%` }} />
           </div>
+
+          {field && progress.skipped.length > 0 && (
+            <div className="mt-3 flex justify-center">
+              <PendingBadge progress={progress} onFill={() => go(form.fields.indexOf(progress.skipped[0]!) + 1)} />
+            </div>
+          )}
 
           {asking ? (
             <section className="mt-5">
@@ -302,11 +310,6 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
                   ))}
                 </ul>
               )}
-              <p key={flash?.turn} data-mini className={`mt-4 flex items-center gap-2 rounded-xl border border-line bg-white p-3 lg:hidden ${flash ? "field-flash" : ""}`}>
-                <span className="min-w-0 truncate text-muted">{labelOf(last || field)}</span>
-                <bdi className="max-w-[60%] shrink-0 truncate font-bold">{optionText(values[(last || field).id] ?? "…")}</bdi>
-                {last && <span className="text-emerald-700">✓</span>}
-              </p>
               <div className="mt-4">
                 <VoiceInput key={step} compact language={language} busy={null} onStart={() => setError(null)} onText={answer} onError={setError} />
               </div>
@@ -333,9 +336,10 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
                 <h1 className="rounded-xl border-2 border-emerald-700 bg-white p-4 text-2xl font-bold text-emerald-800">✓ {t("allComplete")}</h1>
               ) : (
                 <div className="rounded-xl border-2 border-marigold bg-amber-50 p-4" data-pending>
-                  <h1 className="text-2xl font-bold">
-                    ⚠ {t("stillMissing")}: <span className="tabular-nums">{progress.pending.length}</span>
-                  </h1>
+                  <h1 className="text-2xl font-bold">⚠ {t("stillMissing")}</h1>
+                  <div className="mt-2">
+                    <PendingBadge progress={progress} />
+                  </div>
                   <ul className="mt-3 space-y-2">
                     {progress.pending.map((f) => (
                       <li key={f.id} className="flex items-center justify-between gap-3">
@@ -361,6 +365,20 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
           <ErrorMessage code={error ?? speech.error} />
         </div>
       </section>
+      {/* Pinned below, where a phone's keyboard covers it instead of being pushed up by it. */}
+      {mini && tab === "clerk" && (
+        <button
+          key={flash?.turn}
+          type="button"
+          data-mini
+          onClick={() => router.replace(url(step, "form"), { scroll: false })}
+          className={`no-print fixed inset-x-0 bottom-0 z-10 flex min-h-12 items-center gap-2 border-t border-line bg-white px-4 pb-[env(safe-area-inset-bottom)] text-base lg:hidden ${flash ? "field-flash" : ""}`}
+        >
+          <span className="min-w-0 truncate text-muted">{labelOf(mini)}</span>
+          <bdi className="max-w-[60%] shrink-0 truncate font-bold">{optionText(values[mini.id] ?? "…")}</bdi>
+          {values[mini.id] && <span className="text-emerald-700">✓</span>}
+        </button>
+      )}
 
       <section className={`print-area border-line bg-[#F4EFE6] p-3 pb-10 lg:block lg:overflow-y-auto lg:border-s lg:p-8 ${tab === "form" ? "" : "hidden"}`}>
         <FormSheet form={form} subtitle={subtitle} labelOf={labelOf} values={values} progress={progress} active={field?.id ?? null} flash={flash} language={language} onEdit={(index) => go(index + 1)} />
