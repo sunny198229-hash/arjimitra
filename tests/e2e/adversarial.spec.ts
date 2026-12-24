@@ -114,7 +114,7 @@ test("Enter asks, Shift+Enter makes a new line, and the paper's silence is said 
   await expect(page.locator("[data-carried]")).toContainText("WS-DEMO-20417");
 });
 
-test("renaming can be cancelled, and damaged saved work does not stop the app", async ({ page }) => {
+test("renaming can be cancelled", async ({ page }) => {
   await open(page, "/login");
   await page.locator("[data-profile=ramesh]").click();
   await expect(page).toHaveURL(/\/history$/);
@@ -127,22 +127,36 @@ test("renaming can be cancelled, and damaged saved work does not stop the app", 
     await expect(scam).toBeVisible();
     await expect(page.getByText("Changed by mistake")).toHaveCount(0);
   }
+});
 
-  const damage = (text: string) => page.evaluate((value) => Object.keys(localStorage).filter((key) => key.startsWith("arjimitra.saved")).forEach((key) => localStorage.setItem(key, value)), text);
-  for (const text of ["{broken", "null", '"text"', '[null, 7, {"id":"x"}, {"id":"y","title":"t","language":"en-IN","updatedAt":1,"data":{"mode":"form"}}]']) {
-    await damage(text);
+for (const text of ["{broken", "null", '"text"', '[null, 7, {"id":"x"}, {"id":"y","title":"t","language":"en-IN","updatedAt":1,"data":{"mode":"form"}}]']) {
+  test(`damaged saved work does not stop the app: ${text.slice(0, 12)}`, async ({ page }) => {
+    await open(page, "/login");
+    await page.locator("[data-profile=ramesh]").click();
+    await expect(page).toHaveURL(/\/history$/);
+    await page.locator("header select").selectOption("en-IN");
+    const damaged = await page.evaluate((value) => {
+      const keys = Object.keys(localStorage).filter((key) => key.startsWith("arjimitra.saved"));
+      keys.forEach((key) => localStorage.setItem(key, value));
+      return keys.length;
+    }, text);
+    expect(damaged).toBeGreaterThan(0);
     for (const path of ["/history", "/", "/form/demo-bank", "/understand/demo-scam"]) {
       await page.goto(path);
       await expect(page.locator("[data-app-header]")).toBeVisible();
       await expect(page.locator("main")).not.toBeEmpty();
     }
-  }
-  await page.goto("/");
-  await openForm(page, "bank");
-  await fill(page, "Ramesh Patil");
-  await page.goto("/history");
-  await expect(page.locator("main li:visible")).toHaveCount(1);
-  // A damaged language or profile falls back too.
+    // New work is saved again as usual.
+    await page.goto("/");
+    await openForm(page, "bank");
+    await fill(page, "Ramesh Patil");
+    await page.goto("/history");
+    await expect(page.locator("main li:visible")).toHaveCount(1);
+  });
+}
+
+test("a damaged language or profile falls back", async ({ page }) => {
+  await open(page, "/");
   await page.evaluate(() => {
     localStorage.setItem("arjimitra.language", "xx");
     localStorage.setItem("arjimitra.profile", "{");
