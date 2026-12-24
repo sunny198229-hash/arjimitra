@@ -1,0 +1,148 @@
+import { expect, fill, fits, open, openForm, say, test, yes } from "./app";
+
+test("a brand-new visitor lands on Home with everything in reach", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("main h1")).toHaveText("What do you need help with?");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText("2G");
+  for (const name of ["Menu", "Back", "Forward"]) await expect(page.locator("[data-app-header]").getByRole("button", { name })).toBeVisible();
+  await expect(page.locator("[data-profile-pill]")).toBeVisible();
+  await page.locator("[data-language-bar]").getByRole("button", { name: "Hinglish" }).first().click();
+  await expect(page.locator("main h1")).toHaveText("Aapko kis kaam mein madad chahiye?");
+  await fits(page);
+});
+
+test("hostile answers never crash, run, or leak anything", async ({ page }) => {
+  const alerts: string[] = [];
+  page.on("dialog", (dialog) => {
+    alerts.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await open(page, "/");
+  await openForm(page, "bank");
+  await expect(page.getByRole("button", { name: "Ask about this form", exact: true })).toBeVisible();
+
+  // Nothing typed, or only spaces: nothing can be sent.
+  const typed = page.locator("#typed");
+  for (const text of ["", "   "]) {
+    await typed.fill(text);
+    await typed.press("Enter");
+    await expect(page.getByRole("button", { name: "Send", exact: true })).toBeDisabled();
+    await expect(page.locator("[data-confirm]")).toHaveCount(0);
+  }
+  await say(page, "😂😂😂");
+  await expect(page.getByText("Please say or type an answer.")).toBeVisible();
+  await say(page, "<script>alert(1)</script><img src=x onerror=alert(2)>");
+  await expect(page.locator("[data-confirm]")).toContainText("<script>alert(1)</script>");
+  await page.getByRole("button", { name: /No, change/ }).click();
+  await say(page, "x".repeat(500));
+  await expect(page.locator("[data-confirm]")).toBeVisible();
+  await fits(page);
+  await page.getByRole("button", { name: /No, change/ }).click();
+  await fill(page, "Ramesh S. Patil");
+  await fill(page, "Suresh Patil");
+  for (const wrong of ["not a date", "32/13/2025", "01/01/2099"]) {
+    await say(page, wrong);
+    await expect(page.getByText("I could not read that date", { exact: false })).toBeVisible();
+    await expect(page.locator("[data-confirm]")).toHaveCount(0);
+  }
+  await expect(page.locator("body")).not.toContainText("Please tell me this detail");
+  await expect(page.locator("body")).not.toContainText(/undefined|\bNaN\b|\[object|the user|<think>/i);
+  expect(alerts).toEqual([]);
+});
+
+test("a confirmed answer lights up on the form, and every language keeps it", async ({ page }) => {
+  await open(page, "/");
+  await openForm(page, "bank");
+  const bar = page.locator("[data-progress] + *, [data-progress]").first();
+  await expect(bar).toContainText("0 / 10");
+  await say(page, "Ramesh S. Patil");
+  await yes(page);
+  await expect(page.locator("[data-field=name]")).toHaveClass(/field-flash/);
+  await expect(page.locator("[data-field=name]")).toContainText("Ramesh S. Patil");
+  if (page.viewportSize()!.width < 1024) {
+    await expect(page.locator("[data-mini]")).toBeInViewport();
+    await expect(page.locator("[data-mini]")).toHaveClass(/field-flash/);
+    await expect(page.locator("[data-mini]")).toContainText("Ramesh S. Patil");
+  }
+  await fill(page, "Suresh Patil");
+  await say(page, "01/052006");
+  await expect(page.locator("[data-confirm]")).toContainText("01/05/2006");
+  await yes(page);
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.locator("[data-badge=pending]:visible").first()).toContainText("3 / 10 — 1 pending");
+  await expect(page.getByText("FILLED ✓")).toHaveCount(0);
+
+  for (const [code, dir] of [["hinglish", "ltr"], ["mr-IN", "ltr"], ["ur-IN", "rtl"], ["en-IN", "ltr"]] as const) {
+    await page.locator("header select").selectOption(code);
+    await expect(page.locator("html")).toHaveAttribute("dir", dir);
+    await expect(page.locator("[data-field=dob]")).toContainText("01/05/2006");
+    await page.goto(page.url().replace(/tab=\w+/, "tab=form"));
+    const pin = page.locator("[data-field=pin]");
+    await expect(pin).toBeVisible();
+    if (code !== "en-IN") {
+      const label = pin.locator("[data-own-label]");
+      const lines = await label.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
+      expect(lines).toBeLessThanOrEqual(2);
+    }
+    await fits(page);
+    await page.goto(page.url().replace("tab=form", "tab=clerk"));
+  }
+  await page.reload();
+  await expect(page.locator("[data-progress]")).toContainText("3 / 10");
+  await expect(page.locator("[data-field=name]")).toContainText("Ramesh S. Patil");
+});
+
+test("Enter asks, Shift+Enter makes a new line, and the paper's silence is said plainly", async ({ page }) => {
+  await open(page, "/understand?sample=water-bill");
+  await page.getByRole("button", { name: "Explain", exact: false }).first().click();
+  await expect(page).toHaveURL(/\/understand\/[0-9a-f-]{36}/);
+  await expect(page.locator("main")).toContainText("Amount of this bill: Rs. 4,200");
+  const typed = page.locator("#typed");
+  await typed.fill("What is the late fee?");
+  await typed.press("Shift+Enter");
+  await expect(typed).toHaveValue("What is the late fee?\n");
+  await typed.press("Enter");
+  await expect(page.getByText("This paper does not say", { exact: false })).toBeVisible();
+  await expect(typed).toHaveValue("");
+  await page.getByRole("button", { name: "Write a letter" }).click();
+  await expect(page.locator("[data-carried]")).toBeVisible();
+  await expect(page.locator("[data-carried]")).toContainText("WS-DEMO-20417");
+});
+
+test("renaming can be cancelled, and damaged saved work does not stop the app", async ({ page }) => {
+  await open(page, "/login");
+  await page.locator("[data-profile=ramesh]").click();
+  await expect(page).toHaveURL(/\/history$/);
+  await page.locator("header select").selectOption("en-IN");
+  const scam = page.locator("main li:visible", { hasText: "Electricity Disconnection Notice" });
+  for (const cancel of [() => page.getByRole("button", { name: "Cancel" }).click(), () => page.keyboard.press("Escape")]) {
+    await scam.getByRole("button", { name: "Rename" }).click();
+    await page.locator("main li").getByRole("textbox").fill("Changed by mistake");
+    await cancel();
+    await expect(scam).toBeVisible();
+    await expect(page.getByText("Changed by mistake")).toHaveCount(0);
+  }
+
+  const damage = (text: string) => page.evaluate((value) => Object.keys(localStorage).filter((key) => key.startsWith("arjimitra.saved")).forEach((key) => localStorage.setItem(key, value)), text);
+  for (const text of ["{broken", "null", '"text"', '[null, 7, {"id":"x"}, {"id":"y","title":"t","language":"en-IN","updatedAt":1,"data":{"mode":"form"}}]']) {
+    await damage(text);
+    for (const path of ["/history", "/", "/form/demo-bank", "/understand/demo-scam"]) {
+      await page.goto(path);
+      await expect(page.locator("[data-app-header]")).toBeVisible();
+      await expect(page.locator("main")).not.toBeEmpty();
+    }
+  }
+  await page.goto("/");
+  await openForm(page, "bank");
+  await fill(page, "Ramesh Patil");
+  await page.goto("/history");
+  await expect(page.locator("main li:visible")).toHaveCount(1);
+  // A damaged language or profile falls back too.
+  await page.evaluate(() => {
+    localStorage.setItem("arjimitra.language", "xx");
+    localStorage.setItem("arjimitra.profile", "{");
+  });
+  await page.goto("/");
+  await expect(page.locator("main h1")).toHaveText("What do you need help with?");
+});

@@ -82,7 +82,8 @@ test("a photo of a blank form becomes a form to fill", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "What should I write for your Name of applicant?" })).toBeVisible({ timeout: 15_000 });
   await fill(page, "Ramesh Patil");
   await expect(page.locator("[data-progress]")).toHaveAttribute("data-progress", "complete");
-  await page.getByRole("button", { name: /Your form/ }).click();
+  // On wide screens the form is already beside the questions.
+  if (page.viewportSize()!.width < 1024) await page.getByRole("button", { name: /Your form/ }).click();
   await expect(page.getByText("Aadhaar No", { exact: false })).toBeVisible();
 });
 
