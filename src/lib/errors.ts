@@ -1,5 +1,7 @@
 /** Error codes shared by server and browser. The browser turns each into a message in the user's language. */
 export const ERROR_CODES = [
+  // The person said no when asked. Nothing is shown.
+  "cancelled",
   "mic_denied",
   "mic_missing",
   "no_speech",

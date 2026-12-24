@@ -8,6 +8,7 @@ const config: NextConfig = {
   async redirects() {
     return [
       { source: "/home", destination: "/", permanent: false },
+      { source: "/language", destination: "/", permanent: false },
       { source: "/paper", destination: "/understand", permanent: false },
     ];
   },

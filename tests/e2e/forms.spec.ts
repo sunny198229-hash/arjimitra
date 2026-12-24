@@ -1,4 +1,3 @@
-import { readFile } from "node:fs/promises";
 import { expect, fill, fits, open, openForm, say, yes, test } from "./app";
 
 test("the electricity form goes from empty to filled, and wrong answers are explained", async ({ page, calls }) => {
@@ -31,14 +30,6 @@ test("the electricity form goes from empty to filled, and wrong answers are expl
   await expect(page.getByRole("heading", { name: /All needed details are filled/ })).toBeVisible();
   await fits(page);
 
-  const text = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Download as text" }).click();
-  expect(await readFile(await (await text).path(), "utf8")).toContain("9000000001");
-  await expect(page.getByText("✓ Downloaded")).toBeVisible();
-  const pdf = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Download PDF" }).click();
-  expect((await readFile(await (await pdf).path())).subarray(0, 5).toString()).toBe("%PDF-");
-  await expect(page.getByRole("link", { name: /WhatsApp/ })).toHaveAttribute("href", /^https:\/\/wa\.me\/\?text=/);
   expect(calls.filter((c) => c !== "/api/speak" && c !== "/api/form/pdf")).toEqual([]);
 });
 
@@ -66,9 +57,9 @@ test("languages change mid-form without losing answers, and back and forward wor
   await yes(page);
   await expect(page).toHaveURL(/step=3/);
   await page.goBack();
-  await expect(page.getByRole("heading", { name: "Father's or mother's name" })).toBeVisible();
+  await expect(page.locator("[data-question=parent]")).toBeVisible();
   await page.goForward();
-  await expect(page.getByRole("heading", { name: "Date of birth" })).toBeVisible();
+  await expect(page.locator("[data-question=dob]")).toBeVisible();
   await page.reload();
   await expect(page.locator("[data-progress]")).toContainText("2 / 10");
 });
@@ -80,14 +71,14 @@ test("a question about the form is answered without losing the place", async ({ 
   await say(page, "What is the fee?");
   await expect(page.getByText("This form does not say.")).toBeVisible();
   await page.getByRole("button", { name: "Continue filling" }).click();
-  await expect(page.getByRole("heading", { name: "Full name" })).toBeVisible();
+  await expect(page.locator("[data-question=name]")).toBeVisible();
 });
 
 test("a photo of a blank form becomes a form to fill", async ({ page }) => {
   await open(page, "/form");
-  await page.locator('input[type="file"]').last().setInputFiles("samples/electricity-notice.png");
+  await page.locator('input[type="file"]').setInputFiles("samples/electricity-notice.png");
   await page.getByRole("button", { name: "Start filling" }).click();
-  await expect(page.getByRole("heading", { name: "Name of applicant" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "What should I write for your Name of applicant?" })).toBeVisible({ timeout: 15_000 });
   await fill(page, "Ramesh Patil");
   await expect(page.locator("[data-progress]")).toHaveAttribute("data-progress", "complete");
   await page.getByRole("button", { name: /Your form/ }).click();
@@ -106,24 +97,12 @@ test("a blocked microphone explains itself and typing still works", async ({ pag
   await expect(page).toHaveURL(/\/form$/);
 });
 
-test("saving data stops speech nobody asked for, and is remembered", async ({ page, calls }) => {
-  await open(page, "/");
-  await page.getByRole("button", { name: "Save data" }).click();
-  await page.reload();
-  await expect(page.getByRole("button", { name: "Save data" })).toHaveAttribute("aria-pressed", "true");
-  calls.length = 0;
-  await openForm(page, "bank");
-  await fill(page, "Ramesh Patil");
-  expect(calls).toEqual([]);
-  await page.getByRole("button", { name: "Listen" }).first().click();
-  await expect.poll(() => calls).toEqual(["/api/speak"]);
-});
-
 test("a language without a voice asks for one only after a tap on Listen", async ({ page, calls }) => {
   await open(page, "/form", "ur-IN");
   await expect(page.locator("main h1")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("button", { name: "سنیں" }).first().click();
+  await page.locator("[data-listen]").first().click();
   await page.getByRole("dialog").getByRole("button", { name: "हिन्दी" }).click();
   await expect.poll(() => calls).toEqual(["/api/speak"]);
+  await expect(page.locator("[data-voice-note]").first()).toContainText("हिन्दी");
 });

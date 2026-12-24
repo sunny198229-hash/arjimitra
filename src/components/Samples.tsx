@@ -28,7 +28,7 @@ export function Samples() {
             <button
               type="button"
               data-sample={id}
-              onClick={() => language && router.push(`/form/${newForm(id, language)}`)}
+              onClick={() => router.push(`/form/${newForm(id, language)}`)}
               className="flex h-full min-h-28 w-full flex-col items-center gap-2 rounded-xl border border-line bg-white p-2 text-center text-base leading-snug font-bold break-words shadow-xs hover:border-leaf active:bg-counter"
             >
               <span className="text-leaf">

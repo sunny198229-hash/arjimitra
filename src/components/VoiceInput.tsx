@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import type { LanguageCode } from "@/config/languages";
 import { toErrorCode, transcribeClip } from "@/lib/browser-api";
+import { requireConsent } from "@/lib/consent";
 import type { ErrorCode } from "@/lib/errors";
 import { MicIcon, StopIcon } from "./icons";
 import { useLanguage } from "./LanguageProvider";
@@ -65,8 +66,10 @@ export function VoiceInput({ language, compact, busy, onStart, onText, onError }
           onClick={() => {
             if (recorder.recording) return recorder.stop();
             speech.stop();
-            onStart();
-            void recorder.start();
+            void requireConsent().then(() => {
+              onStart();
+              return recorder.start();
+            }, () => {});
           }}
           data-mic={writing ? "transcribing" : recorder.recording ? "recording" : blocked ? "blocked" : "ready"}
           className={`relative flex shrink-0 ${compact ? "size-20" : "size-36"} items-center justify-center rounded-full disabled:bg-line disabled:text-muted ${
@@ -101,9 +104,19 @@ export function VoiceInput({ language, compact, busy, onStart, onText, onError }
           rows={compact ? 1 : 2}
           maxLength={1000}
           value={typed}
+          aria-describedby="typed-hint"
           onChange={(event) => setTyped(event.target.value)}
+          onKeyDown={(event) => {
+            // While a word is being put together on an Indian-language keyboard, Enter belongs to the keyboard.
+            if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            event.currentTarget.form?.requestSubmit();
+          }}
           className="mt-2 block w-full rounded-xl border-2 border-line bg-white p-3 text-xl"
         />
+        <p id="typed-hint" className="mt-1 hidden text-sm text-muted lg:block">
+          {t("enterHint")}
+        </p>
         <button
           type="submit"
           disabled={working || recorder.recording || !typed.trim()}

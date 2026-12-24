@@ -1,4 +1,5 @@
 import type { LanguageCode } from "@/config/languages";
+import { requireConsent } from "./consent";
 import { AppError, isErrorCode, type ErrorCode } from "./errors";
 import type { FormDefinition } from "./forms";
 import type { Letter, LetterFact, Said } from "./letter";
@@ -7,6 +8,9 @@ import type { SampleNotice } from "./samples";
 
 async function send<T>(path: string, body: FormData | object, timeoutMs: number, read: (response: Response) => Promise<T>, signal?: AbortSignal): Promise<T> {
   if (!navigator.onLine) throw new AppError("offline");
+  // Our own server makes the PDFs. Everything else goes on to Sarvam AI.
+  if (!path.endsWith("/pdf")) await requireConsent();
+  signal?.throwIfAborted();
   const isForm = body instanceof FormData;
   const timeout = AbortSignal.timeout(timeoutMs);
   let response: Response;

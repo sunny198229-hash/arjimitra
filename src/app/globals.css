@@ -60,6 +60,31 @@ body {
   transform: rotate(8deg);
 }
 
+/* Waiting for the saved language. See app/layout.tsx. */
+[data-loading] body {
+  visibility: hidden;
+}
+
+.menu-panel[open] {
+  animation: menu-in 200ms ease-out;
+}
+
+[dir="rtl"] .menu-panel[open] {
+  animation-name: menu-in-rtl;
+}
+
+@keyframes menu-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes menu-in-rtl {
+  from {
+    transform: translateX(100%);
+  }
+}
+
 @keyframes field-flash {
   0%,
   35% {
@@ -101,6 +126,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .menu-panel[open],
   .field-flash,
   .ink-settle {
     animation: none;

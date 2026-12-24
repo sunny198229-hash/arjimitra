@@ -1,4 +1,4 @@
-import type { LanguageCode } from "../../config/languages";
+import { isLanguageCode, type LanguageCode } from "../../config/languages";
 import type { FormValues } from "../form-values";
 import type { FormDefinition } from "../forms";
 import type { Letter, Said } from "../letter";
@@ -18,6 +18,25 @@ export type Box = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 const KEY = "arjimitra.saved.1";
 const MAX_SESSIONS = 50;
 
+/** Anything can be in the browser's storage. One damaged entry must not stop the rest from opening. */
+function isWhole(entry: unknown): entry is SavedSession {
+  const s = entry as Partial<SavedSession> | null;
+  if (!s || typeof s !== "object" || typeof s.id !== "string" || typeof s.title !== "string" || !Number.isFinite(s.updatedAt) || !isLanguageCode(s.language)) return false;
+  const data = s.data as Partial<Record<string, never>> | undefined;
+  if (!data) return false;
+  const { form, values, visited, explanation, lines, turns, written, said, paper } = data as Record<string, any>;
+  switch ((data as { mode?: string }).mode) {
+    case "form":
+      return Array.isArray(form?.fields) && Array.isArray(form.attachments) && Array.isArray(form.byHand) && Boolean(values) && typeof values === "object" && Array.isArray(visited);
+    case "paper":
+      return Array.isArray(explanation?.scam) && Array.isArray(explanation.wants) && Array.isArray(explanation.next) && Array.isArray(lines) && Array.isArray(turns);
+    case "letter":
+      return Array.isArray(written?.letter?.body) && Array.isArray(written.office?.body) && Array.isArray(written.own?.body) && Array.isArray(said) && Array.isArray(paper);
+    default:
+      return false;
+  }
+}
+
 /** Saves work in one box: session storage forgets it when the tab closes, local storage keeps it on this device. */
 export function createSessionStore(box: Box, owner = "guest", now: () => number = Date.now) {
   const key = `${KEY}.${owner}`;
@@ -25,7 +44,7 @@ export function createSessionStore(box: Box, owner = "guest", now: () => number 
   function list(): SavedSession[] {
     try {
       const saved: unknown = JSON.parse(box.getItem(key) ?? "[]");
-      return Array.isArray(saved) ? (saved as SavedSession[]).filter((s) => s?.id && s.data?.mode).sort((a, b) => b.updatedAt - a.updatedAt) : [];
+      return Array.isArray(saved) ? saved.filter(isWhole).sort((a, b) => b.updatedAt - a.updatedAt) : [];
     } catch {
       return [];
     }

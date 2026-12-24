@@ -1,13 +1,5 @@
 import { expect, fits, open, say, test } from "./app";
 
-test("the first visit asks for a language and consent, then shows home", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "English", exact: true }).click();
-  await page.getByRole("button", { name: /agree/i }).click();
-  await expect(page.locator("[data-sample]")).toHaveCount(3);
-  await fits(page);
-});
-
 test("the fake notice shows a warning, the exact lines, and no reply button", async ({ page }) => {
   await open(page, "/");
   await page.getByRole("link", { name: /Fake electricity notice/ }).click();
@@ -33,7 +25,7 @@ test("a water bill leads to a question, a letter, and a PDF", async ({ page }) =
   await expect(page.getByText("1 / 1")).toBeVisible();
   await say(page, "Sunita Devi");
   await expect(page).toHaveURL(/\/letter\/[0-9a-f-]{36}/);
-  await expect(page.getByText("Objection to water bill", { exact: false }).first()).toBeVisible();
+  await expect(page.locator("main").getByText("Objection to water bill", { exact: false }).first()).toBeVisible();
   await fits(page);
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download PDF" }).click();

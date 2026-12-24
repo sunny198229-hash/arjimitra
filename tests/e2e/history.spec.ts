@@ -8,7 +8,7 @@ test("a demo profile resumes, renames and deletes work, and keeps it after a rel
   await page.locator("header select").selectOption("en-IN");
   await fits(page);
   await page.getByRole("link", { name: /Savings Account Opening Form/ }).click();
-  await expect(page.getByRole("heading", { name: "Email" })).toBeVisible();
+  await expect(page.locator("[data-question=email]")).toBeVisible();
   await expect(page.locator("[data-progress]")).toContainText("5 / 10");
   await page.goBack();
 
@@ -23,7 +23,7 @@ test("a demo profile resumes, renames and deletes work, and keeps it after a rel
   await page.getByRole("alert").getByRole("button", { name: "Delete" }).click();
   await page.reload();
   await expect(page.locator("main li:visible")).toHaveCount(2);
-  await page.getByRole("button", { name: "Delete all my saved work" }).click();
+  await page.getByRole("button", { name: "Delete all saved work" }).click();
   await page.getByRole("alert").getByRole("button", { name: "Delete" }).click();
   await expect(page.getByText("Nothing is saved yet", { exact: false })).toBeVisible();
 });
@@ -32,7 +32,7 @@ test("Sunita has a letter in two languages, and the sandbox is empty", async ({ 
   await open(page, "/login");
   await page.locator("[data-profile=sunita]").click();
   await page.getByRole("link", { name: /Water Bill Dispute Letter/ }).click();
-  await expect(page.getByText("Objection to water bill", { exact: false }).first()).toBeVisible();
+  await expect(page.locator("main").getByText("Objection to water bill", { exact: false }).first()).toBeVisible();
   await expect(page.getByText("पानी के बिल पर आपत्ति", { exact: false }).first()).toBeVisible();
   await page.goto("/login");
   await page.locator("[data-profile=judge]").click();
@@ -41,21 +41,18 @@ test("Sunita has a letter in two languages, and the sandbox is empty", async ({ 
   await expect(page.getByText("Nothing is saved yet", { exact: false })).toBeVisible();
 });
 
-test("guest work is forgotten with the tab unless it is kept", async ({ page, context }) => {
+test("guest work stays on this device, and private work goes with the tab", async ({ page }) => {
   await open(page, "/");
   await openForm(page, "bank");
   await fill(page, "Ramesh Patil");
   const stored = () => page.evaluate(() => localStorage.getItem("arjimitra.saved.1.guest") ?? "");
-  expect(await stored()).not.toContain("Ramesh Patil");
-  await page.goto("/history");
-  await page.getByRole("checkbox").check();
   expect(await stored()).toContain("Ramesh Patil");
-  const second = await context.newPage();
-  await second.route("**/api/**", (route) => route.fulfill({ json: { audio: [] } }));
-  await open(second, "/history");
-  await expect(second.locator("main li:visible")).toHaveCount(1);
+  await page.goto("/history");
+  await expect(page.locator("main li:visible")).toHaveCount(1);
   await page.getByRole("checkbox").uncheck();
+  await expect(page.getByText("everything is forgotten", { exact: false })).toBeVisible();
   expect(await stored()).not.toContain("Ramesh Patil");
+  await expect(page.locator("main li:visible")).toHaveCount(1);
 });
 
 test("the manifest and old addresses work", async ({ page, request }) => {

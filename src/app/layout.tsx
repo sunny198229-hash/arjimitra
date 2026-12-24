@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { AppShell } from "@/components/AppShell";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { OfflineSupport } from "@/components/OfflineSupport";
 import { SessionProvider } from "@/components/SessionProvider";
-import { SettingsProvider } from "@/components/SettingsProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,17 +13,21 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "ArjiMitra", statusBarStyle: "default" },
 };
 
+// Pages arrive in English. For anyone who chose another language, this hides them for the moment it takes to switch.
+const BEFORE_PAINT = `try{var l=localStorage.getItem("arjimitra.language"),d=document.documentElement;if(l&&l!="en-IN"){d.dataset.loading="";if(l=="ur-IN")d.dir="rtl";setTimeout(function(){delete d.dataset.loading},4000)}}catch(e){}`;
+
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1e2a69" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-IN" dir="ltr" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: BEFORE_PAINT }} />
+      </head>
       <body>
         <LanguageProvider>
           <SessionProvider>
-            <SettingsProvider>
-              <main className="min-h-dvh">{children}</main>
-            </SettingsProvider>
+            <AppShell>{children}</AppShell>
           </SessionProvider>
         </LanguageProvider>
         <OfflineSupport />

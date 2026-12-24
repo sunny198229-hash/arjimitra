@@ -73,9 +73,9 @@ export { expect };
 /** Opens a page as someone who already chose a language and agreed. */
 export async function open(page: Page, path: string, language = "en-IN") {
   await page.addInitScript((code) => {
-    if (sessionStorage.getItem("arjimitra.language")) return;
-    sessionStorage.setItem("arjimitra.language", code);
-    sessionStorage.setItem("arjimitra.consent.2", "yes");
+    if (localStorage.getItem("arjimitra.language")) return;
+    localStorage.setItem("arjimitra.language", code);
+    localStorage.setItem("arjimitra.consent.3", "yes");
   }, language);
   await page.goto(path);
 }
@@ -87,9 +87,9 @@ export async function say(page: Page, text: string) {
 
 /** Confirms an answer and waits for the next question. */
 export async function yes(page: Page) {
-  const before = await page.locator("h1").innerText();
+  const before = await page.locator("main h1").innerText();
   await page.getByRole("button", { name: /Yes, correct/ }).click();
-  await expect(page.locator("h1")).not.toHaveText(before);
+  await expect(page.locator("main h1")).not.toHaveText(before);
 }
 
 export async function fill(page: Page, text: string) {

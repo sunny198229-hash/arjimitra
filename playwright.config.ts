@@ -5,7 +5,7 @@ const PORT = 3100;
 /** Runs against the production build. Sarvam is never called: see tests/e2e/app.ts. */
 export default defineConfig({
   testDir: "tests/e2e",
-  workers: 3,
+  workers: 4,
   fullyParallel: true,
   retries: 0,
   timeout: 30_000,

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ErrorMessage } from "@/components/AppScreen";
-import { BottomNav } from "@/components/BottomNav";
-import { ClockIcon, FileIcon, FormIcon, PenIcon } from "@/components/icons";
+import { FileIcon, FormIcon, PenIcon } from "@/components/icons";
+import { LanguageBar } from "@/components/LanguageBar";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ListenButton } from "@/components/ListenButton";
 import { Samples } from "@/components/Samples";
@@ -43,21 +43,39 @@ export function Home({ language }: { language: LanguageCode }) {
     setBusy(false);
   }
 
-  const intro = `${t("homeTitle")}\n${t("homeIntro")}`;
-  const choices = [
+    const choices = [
     { href: "/understand", label: t("paperTitle"), Icon: FileIcon },
     { href: "/form", label: t("formTitle"), Icon: FormIcon },
     { href: "/letter", label: t("writeLetter"), Icon: PenIcon },
   ];
 
+  // Someone who cannot read hears the choices too.
+  const intro = [t("homeTitle"), t("homeIntro"), ...choices.map((choice) => choice.label)].join("\n");
+
   return (
     <>
-      <h1 className="mt-4 text-2xl font-bold">{t("homeTitle")}</h1>
+      <LanguageBar />
+      <h1 className="mt-5 text-2xl font-bold">{t("homeTitle")}</h1>
       <p className="mt-2 text-xl">{t("homeIntro")}</p>
-      <div className="mt-4 mb-6">
+      <ul className="mt-4 grid grid-cols-3 gap-2">
+        {choices.map(({ href, label, Icon }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              onClick={() => update({ letterStart: null })}
+              className="flex h-full min-h-24 flex-col items-center justify-center gap-1 rounded-xl bg-leaf p-2 text-center text-base leading-snug font-bold break-words text-white active:bg-leaf-dark"
+            >
+              <Icon size={30} />
+              <span className="max-w-full">{label}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 mb-4">
         <ListenButton text={intro} />
       </div>
       <VoiceInput
+        compact
         language={language}
         busy={busy ? t("thinking") : null}
         onStart={() => {
@@ -69,32 +87,11 @@ export function Home({ language }: { language: LanguageCode }) {
       />
       <ErrorMessage code={error ?? speech.error} />
       <div role="status">{unclear && <p className="mt-6 rounded-xl border-2 border-marigold bg-white p-4 text-xl font-semibold">{t("homeUnclear")}</p>}</div>
-      <ul className="mt-6 space-y-3">
-        {choices.map(({ href, label, Icon }) => (
-          <li key={href} className="flex items-center gap-2">
-            <Link
-              href={href}
-              onClick={() => update({ letterStart: null })}
-              className="flex min-h-20 min-w-0 flex-1 items-center gap-4 rounded-xl border-2 border-leaf bg-white px-5 text-xl font-bold text-leaf active:bg-counter"
-            >
-              <Icon size={36} />
-              {label}
-            </Link>
-            <ListenButton text={label} />
-          </li>
-        ))}
-      </ul>
       <Samples />
-      <div className="mt-8 grid grid-cols-2 gap-3 pb-20 md:pb-0">
-        <Link href="/history" className="flex min-h-14 items-center justify-center gap-2 rounded-xl border-2 border-leaf bg-white px-2 text-center font-bold text-leaf">
-          <ClockIcon />
-          {t("history")}
-        </Link>
-        <Link href="/login" className="flex min-h-14 items-center justify-center rounded-xl border-2 border-leaf bg-white px-2 text-center font-bold text-leaf">
-          {t("profiles")}
-        </Link>
-      </div>
-      <BottomNav />
+      <footer className="mt-8 space-y-2 border-t border-line pt-4 text-base text-muted">
+        <p data-privacy>{t("privacyLine")}</p>
+        <p>{t("savedLocally")}</p>
+      </footer>
     </>
   );
 }

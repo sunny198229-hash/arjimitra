@@ -1,11 +1,12 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { getLanguage, isLanguageCode, SPOKEN_LANGUAGES, type LanguageCode } from "@/config/languages";
+import { getLanguage, isLanguageCode, langTag, SPOKEN_LANGUAGES, type LanguageCode } from "@/config/languages";
 import { getSpeech, toErrorCode } from "@/lib/browser-api";
+import { hasConsent } from "@/lib/consent";
 import type { ErrorCode } from "@/lib/errors";
 import { useLanguage } from "./LanguageProvider";
-import { useSettings } from "./SettingsProvider";
 
 type Status = "idle" | "loading" | "playing";
 type SpeechState = {
@@ -13,26 +14,36 @@ type SpeechState = {
   current: string | null;
   status: Status;
   error: ErrorCode | null;
+  /** The language to hear instead, chosen by someone whose own has no voice yet */
+  second: LanguageCode | null;
   /** For a tap on Listen */
   speak: (text: string) => void;
-  /** For speech nobody asked for. Silent when saving data. */
+  /** For speech nobody asked for. Silent until the person has agreed to use Sarvam AI. */
   announce: (text: string) => void;
   stop: () => void;
 };
 
+/** Hindi and English first: nearly everyone who needs this knows one of them. */
+const CHOICES = [...SPOKEN_LANGUAGES].filter((l) => l.code !== "hinglish").sort((a, b) => Number(b.code === "hi-IN") - Number(a.code === "hi-IN"));
 const SECOND_LANGUAGE_KEY = "arjimitra.second-language";
 const SpeechContext = createContext<SpeechState | null>(null);
 
 /** Plays text aloud, one thing at a time. Asks for a second language when the user's own has no voice. */
 export function SpeechProvider({ children }: { children: ReactNode }) {
   const { language, t } = useLanguage();
-  const { dataSaver } = useSettings();
+  const path = usePathname();
   const [current, setCurrent] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<ErrorCode | null>(null);
   const [askFor, setAskFor] = useState<string | null>(null);
+  const [second, setSecond] = useState<LanguageCode | null>(null);
   const playing = useRef<{ abort: AbortController; audio: HTMLAudioElement } | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const saved = localStorage.getItem(SECOND_LANGUAGE_KEY);
+    if (isLanguageCode(saved) && getLanguage(saved).voice) setSecond(saved);
+  }, []);
 
   const stop = useCallback(() => {
     playing.current?.abort.abort();
@@ -79,13 +90,11 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
   /** False when the language has no voice and no other one was chosen yet. */
   const tryToSpeak = useCallback(
     (text: string) => {
-      if (!language) return true;
-      const second = sessionStorage.getItem(SECOND_LANGUAGE_KEY);
-      const voice = getLanguage(language).voice ? language : isLanguageCode(second) && getLanguage(second).voice ? second : null;
+      const voice = getLanguage(language).voice ? language : second;
       if (voice) void play(text, language, voice);
       return voice !== null;
     },
-    [language, play],
+    [language, second, play],
   );
 
   const speak = useCallback((text: string) => void (tryToSpeak(text) || setAskFor(text)), [tryToSpeak]);
@@ -98,22 +107,28 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
   const announce = useCallback(
     (text: string) => {
       stop();
-      // Never asks for a voice here: a dialog nobody asked for would cover the buttons.
-      if (!dataSaver) tryToSpeak(text);
+      // Never opens a dialog here: one that nobody asked for would cover the buttons.
+      if (hasConsent()) tryToSpeak(text);
     },
-    [dataSaver, tryToSpeak, stop],
+    [tryToSpeak, stop],
   );
 
-  // Leaving, or changing the language, stops the voice.
+  // Leaving a screen, or changing the language, stops the voice.
   useEffect(
     () => () => {
       stop();
       setAskFor(null);
+      setError(null);
     },
-    [stop, language],
+    [stop, language, path],
   );
+  // The browser's own back and forward buttons, also between the questions of one form.
+  useEffect(() => {
+    window.addEventListener("popstate", stop);
+    return () => window.removeEventListener("popstate", stop);
+  }, [stop]);
 
-  const value = useMemo(() => ({ current, status, error, speak, announce, stop }), [current, status, error, speak, announce, stop]);
+  const value = useMemo(() => ({ current, status, error, second, speak, announce, stop }), [current, status, error, second, speak, announce, stop]);
 
   return (
     <SpeechContext.Provider value={value}>
@@ -129,17 +144,18 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
         </h2>
         <p className="mt-2 text-muted">{t("chooseVoiceBody")}</p>
         <ul className="mt-4 grid grid-cols-2 gap-2">
-          {SPOKEN_LANGUAGES.map((option) => (
+          {CHOICES.map((option) => (
             <li key={option.code}>
               <button
                 type="button"
-                lang={option.code}
+                lang={langTag(option.code)}
                 className="min-h-14 w-full rounded-xl border-2 border-line px-2 text-lg font-semibold active:bg-counter"
                 onClick={() => {
                   const text = askFor;
-                  sessionStorage.setItem(SECOND_LANGUAGE_KEY, option.code);
+                  localStorage.setItem(SECOND_LANGUAGE_KEY, option.code);
+                  setSecond(option.code);
                   setAskFor(null);
-                  if (text && language) void play(text, language, option.code);
+                  if (text) void play(text, language, option.code);
                 }}
               >
                 {option.nativeName}

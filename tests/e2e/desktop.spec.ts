@@ -9,6 +9,6 @@ test("questions and the form sit side by side, and an answer lands on the form",
   await fill(page, "Ramesh Patil");
   await expect(page.locator("[data-field=name]")).toContainText("Ramesh Patil");
   await page.locator("[data-field=name]").click();
-  await expect(page.getByRole("heading", { name: "Full name" })).toBeVisible();
+  await expect(page.locator("[data-question=name]")).toBeVisible();
   await fits(page);
 });

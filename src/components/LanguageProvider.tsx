@@ -1,22 +1,22 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { getLanguage, isLanguageCode, type LanguageCode } from "@/config/languages";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { getLanguage, isLanguageCode, langTag, type LanguageCode } from "@/config/languages";
 import english from "@/i18n/messages/en-IN.json";
 
 export type MessageKey = keyof typeof english;
 type Messages = Record<MessageKey, string>;
 
 type LanguageState = {
-  /** null until the user has chosen */
-  language: LanguageCode | null;
+  /** English until the saved choice is read */
+  language: LanguageCode;
   /** false while the saved choice is being read */
   ready: boolean;
   t: (key: MessageKey) => string;
   chooseLanguage: (code: LanguageCode) => Promise<void>;
 };
 
-// Session storage only: guest mode keeps nothing after the tab is closed.
+// Also read by the script in app/layout.tsx.
 const STORAGE_KEY = "arjimitra.language";
 const LanguageContext = createContext<LanguageState | null>(null);
 
@@ -32,27 +32,33 @@ async function loadMessages(code: LanguageCode): Promise<Messages> {
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<LanguageCode | null>(null);
+  const [language, setLanguage] = useState<LanguageCode>("en-IN");
   const [messages, setMessages] = useState<Messages>(english);
   const [ready, setReady] = useState(false);
 
+  // Two quick changes can finish loading in the wrong order. Only the last one counts.
+  const latest = useRef<LanguageCode | null>(null);
   const apply = useCallback(async (code: LanguageCode) => {
-    setMessages(await loadMessages(code));
+    latest.current = code;
+    const loaded = await loadMessages(code);
+    if (latest.current !== code) return;
+    setMessages(loaded);
     setLanguage(code);
-    document.documentElement.lang = code;
+    document.documentElement.lang = langTag(code);
     document.documentElement.dir = getLanguage(code).dir;
+    delete document.documentElement.dataset.loading;
   }, []);
 
   const chooseLanguage = useCallback(
     async (code: LanguageCode) => {
-      sessionStorage.setItem(STORAGE_KEY, code);
+      localStorage.setItem(STORAGE_KEY, code);
       await apply(code);
     },
     [apply],
   );
 
   useEffect(() => {
-    const saved = sessionStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(STORAGE_KEY);
     (isLanguageCode(saved) ? apply(saved) : Promise.resolve()).finally(() => setReady(true));
   }, [apply]);
 

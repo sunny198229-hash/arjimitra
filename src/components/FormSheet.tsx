@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { getLanguage, type LanguageCode } from "@/config/languages";
+import { getLanguage, langTag, type LanguageCode } from "@/config/languages";
 import type { FormField, FormProgress, FormValues } from "@/lib/form-values";
 import type { FormDefinition } from "@/lib/forms";
 import { CheckIcon } from "./icons";
@@ -38,7 +38,7 @@ export function FormSheet({ form, subtitle, labelOf, values, progress, active, f
         <p className="text-sm font-bold tracking-widest text-amber-700 uppercase">Application / Form</p>
         <h2 className="mt-1 text-xl font-bold text-leaf sm:text-2xl">{form.title}</h2>
         {language !== "en-IN" && subtitle && (
-          <p lang={language} dir={dir} className="text-lg text-muted">
+          <p lang={langTag(language)} dir={dir} className="text-lg text-muted">
             {subtitle}
           </p>
         )}
@@ -67,12 +67,12 @@ export function FormSheet({ form, subtitle, labelOf, values, progress, active, f
                   <span className="min-w-0">
                     <span className="block font-semibold">{field.label}</span>
                     {language !== "en-IN" && (
-                      <span lang={language} dir={dir} className="block text-sm text-muted">
+                      <span lang={langTag(language)} dir={dir} className="block text-sm text-muted">
                         {labelOf(field)}
                       </span>
                     )}
                   </span>
-                  <span lang={language} className="no-print shrink-0 rounded-full bg-counter px-2 text-sm text-muted">
+                  <span lang={langTag(language)} className="no-print shrink-0 rounded-full bg-counter px-2 text-sm text-muted">
                     {t("tapToEdit")}
                   </span>
                 </span>
@@ -91,7 +91,7 @@ export function FormSheet({ form, subtitle, labelOf, values, progress, active, f
       </ul>
       {form.byHand.length > 0 && (
         <section className="mt-6">
-          <h3 lang={language} dir={dir} className="font-bold text-leaf">
+          <h3 lang={langTag(language)} dir={dir} className="font-bold text-leaf">
             {t("writeByHand")}
           </h3>
           <ul className="mt-2 space-y-1">
@@ -106,7 +106,7 @@ export function FormSheet({ form, subtitle, labelOf, values, progress, active, f
           <h3 className="font-bold text-leaf">
             Attach these papers{" "}
             {language !== "en-IN" && (
-              <span lang={language} dir={dir} className="font-normal text-muted">
+              <span lang={langTag(language)} dir={dir} className="font-normal text-muted">
                 {t("attachPapers")}
               </span>
             )}
