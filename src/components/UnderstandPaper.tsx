@@ -3,15 +3,15 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { ErrorMessage } from "@/components/AppScreen";
+import { CameraCaptureModal } from "@/components/CameraCaptureModal";
 import { CameraIcon, FileIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ListenButton } from "@/components/ListenButton";
 import { PaperResult } from "@/components/PaperResult";
 import { NOTICE_TEXT } from "@/components/Samples";
 import { useSession } from "@/components/SessionProvider";
-import { useSettings } from "@/components/SettingsProvider";
 import { useSpeech } from "@/components/SpeechProvider";
-import type { LanguageCode } from "@/config/languages";
+import { langTag, type LanguageCode } from "@/config/languages";
 import { explainPaper, explainSample, sendPaper, toErrorCode, waitForPaper, type ExplainedPaper } from "@/lib/browser-api";
 import type { ErrorCode } from "@/lib/errors";
 import { preparePaper, type PreparedPaper } from "@/lib/prepare-paper";
@@ -31,10 +31,10 @@ export function UnderstandPaper({ language, savedId }: { language: LanguageCode;
   const router = useRouter();
   const wanted = useSearchParams().get("sample");
   const sample = isSampleNotice(wanted) ? wanted : null;
-  const { dataSaver } = useSettings();
   const [step, setStep] = useState<Step | null>(null);
   const [pages, setPages] = useState({ read: 0, total: 0 });
   const [error, setError] = useState<ErrorCode | null>(null);
+  const [camera, setCamera] = useState(false);
   // Kept so that trying again after a dropped connection does not pay to read the paper twice.
   const jobId = useRef<string | null>(null);
   const leaving = useRef(new AbortController());
@@ -63,13 +63,17 @@ export function UnderstandPaper({ language, savedId }: { language: LanguageCode;
     window.scrollTo(0, 0);
   }
 
-  async function choose(event: ChangeEvent<HTMLInputElement>) {
+  function choose(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file) return;
+    if (file) void take(file);
+  }
+
+  async function take(file: File) {
+    setCamera(false);
     startOver();
     try {
-      setPaper(await preparePaper(file, dataSaver));
+      setPaper(await preparePaper(file));
     } catch (cause) {
       setError(toErrorCode(cause));
     }
@@ -152,7 +156,7 @@ export function UnderstandPaper({ language, savedId }: { language: LanguageCode;
         <ErrorMessage code={error ?? speech.error} />
         {!paper ? (
           <article lang="en" dir="ltr" className="mt-4 space-y-2 rounded-xl border border-line bg-white p-5 text-base break-words shadow-xs">
-            <p lang={language} dir="auto" className="font-bold text-alert">
+            <p lang={langTag(language)} dir="auto" className="font-bold text-alert">
               {t("sampleLabel")}
             </p>
             {SAMPLE_NOTICES[sample!].map((line) => (
@@ -186,15 +190,22 @@ export function UnderstandPaper({ language, savedId }: { language: LanguageCode;
         <ListenButton text={t("paperIntro")} />
       </div>
       <ErrorMessage code={error ?? speech.error} />
-      <label className="mt-7 flex min-h-44 w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl bg-leaf px-4 text-2xl font-bold text-white focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-marigold active:bg-leaf-dark">
+      <button
+        type="button"
+        onClick={() => {
+          speech.stop();
+          setCamera(true);
+        }}
+        className="mt-7 flex min-h-44 w-full flex-col items-center justify-center gap-3 rounded-2xl bg-leaf px-4 text-2xl font-bold text-white active:bg-leaf-dark"
+      >
         <CameraIcon size={64} />
         {t("takePhoto")}
-        <input type="file" accept="image/*" capture="environment" onChange={choose} className="sr-only" />
-      </label>
+      </button>
+      {camera && <CameraCaptureModal onPhoto={(photo) => void take(photo)} onClose={() => setCamera(false)} />}
       <label className="mt-3 flex min-h-16 w-full cursor-pointer items-center justify-center gap-3 rounded-xl border-2 border-leaf bg-white px-4 text-lg font-bold text-leaf focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-marigold active:bg-counter">
         <FileIcon />
         {t("chooseFile")}
-        <input type="file" accept="image/jpeg,image/png,application/pdf" onChange={choose} className="sr-only" />
+        <input type="file" accept="image/*,application/pdf" onChange={choose} className="sr-only" />
       </label>
     </>
   );
