@@ -25,23 +25,37 @@ export async function letterPdf(letter: Letter, code: LanguageCode): Promise<Uin
   return printPdf(await letterHtml(letter, code));
 }
 
+const STEP_MS = 12_000;
+
+/** The browser that prints sometimes gets stuck while it starts. A second one nearly always works. */
 async function printPdf(html: string): Promise<Uint8Array> {
+  return printOnce(html).catch(() => printOnce(html));
+}
+
+async function printOnce(html: string): Promise<Uint8Array> {
   const browser = await launch();
   try {
     const page = await browser.newPage();
-    await page.setContent(html, { waitUntil: "load", timeout: 20_000 });
-    return await page.pdf({ format: "A4", printBackground: true, timeout: 20_000 });
+    await page.setContent(html, { waitUntil: "load", timeout: STEP_MS });
+    return await page.pdf({ format: "A4", printBackground: true, timeout: STEP_MS });
   } finally {
-    await browser.close();
+    await close(browser);
   }
+}
+
+/** Nobody should wait for a finished PDF because the browser is slow to close. */
+async function close(browser: Browser): Promise<void> {
+  const closed = await Promise.race([browser.close().then(() => true, () => false), new Promise<false>((resolve) => setTimeout(resolve, 2_000, false))]);
+  if (!closed) browser.process()?.kill("SIGKILL");
 }
 
 async function launch(): Promise<Browser> {
   // On a computer, use the Chrome that is installed. On the server, use the one that comes with the app.
-  if (process.env.CHROME_PATH) return puppeteer.launch({ executablePath: process.env.CHROME_PATH });
-  if (process.platform !== "linux") return puppeteer.launch({ channel: "chrome" });
+  const limits = { timeout: STEP_MS, protocolTimeout: STEP_MS };
+  if (process.env.CHROME_PATH) return puppeteer.launch({ ...limits, executablePath: process.env.CHROME_PATH });
+  if (process.platform !== "linux") return puppeteer.launch({ ...limits, channel: "chrome" });
   const { default: chromium } = await import("@sparticuz/chromium");
-  return puppeteer.launch({ args: chromium.args, executablePath: await chromium.executablePath(), headless: "shell" });
+  return puppeteer.launch({ ...limits, args: chromium.args, executablePath: await chromium.executablePath(), headless: "shell" });
 }
 
 export async function letterHtml(letter: Letter, code: LanguageCode): Promise<string> {
