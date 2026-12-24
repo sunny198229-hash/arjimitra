@@ -17,6 +17,7 @@ test.describe("offline", () => {
   test("saved work opens without a connection", async ({ page, context }) => {
     await open(page, "/login");
     await page.locator("[data-profile=ramesh]").click();
+    await expect(page).toHaveURL(/\/history$/);
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
     await page.reload();
     await expect(page.locator("main li:visible")).toHaveCount(3);

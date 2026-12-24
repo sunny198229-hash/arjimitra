@@ -18,5 +18,7 @@ const Body = z.object({
 export const POST = apiRoute(async (request) => {
   const { text, language, speakIn = language } = Body.parse(await request.json());
   if (text.length > 5000) throw new AppError("text_too_long");
+  // Only pictures or signs: there is nothing to say, so nothing is asked of the voice.
+  if (!sanitizeForTTS(text, language)) return { audio: [] };
   return { audio: await speak(sanitizeForTTS(await translateFormal(text, language, speakIn), speakIn), speakIn) };
 });

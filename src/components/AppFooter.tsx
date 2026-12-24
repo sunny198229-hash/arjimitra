@@ -73,7 +73,7 @@ export function AppFooter() {
 
   return (
     <footer data-footer className="no-print border-t border-marigold/30 bg-leaf pb-24 text-white md:pb-12">
-      <div className="mx-auto max-w-6xl px-5 pt-12 break-words">
+      <div className="mx-auto max-w-6xl px-5 pt-12 wrap-anywhere">
         <div className="grid grid-cols-2 gap-x-6 gap-y-9 sm:gap-x-10 lg:grid-cols-5">
           <div className="col-span-2 min-w-0">
             <p translate="no" className="text-2xl font-bold tracking-tight">
@@ -98,8 +98,8 @@ export function AppFooter() {
                     lang={langTag(code)}
                     aria-pressed={code === language}
                     onClick={() => {
-                      chooseLanguage(code);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
+                      // The new texts first: a page that changes height would stop the scrolling half way.
+                      void chooseLanguage(code).then(() => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" })));
                     }}
                     className={`${LINK} w-full cursor-pointer text-start aria-pressed:font-bold aria-pressed:text-white`}
                   >

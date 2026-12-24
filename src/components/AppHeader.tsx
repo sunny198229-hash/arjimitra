@@ -88,7 +88,9 @@ export function AppHeader() {
           className="flex size-11 shrink-0 items-center justify-center gap-2 rounded-full border border-white/60 text-sm font-bold sm:w-auto sm:max-w-48 sm:px-4"
         >
           <PersonIcon size={20} />
-          <span className="hidden truncate sm:inline">{name}</span>
+          <span translate={profile ? "no" : undefined} className="hidden truncate sm:inline">
+            {name}
+          </span>
         </Link>
       </div>
     </header>

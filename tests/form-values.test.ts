@@ -87,3 +87,9 @@ describe("formProgress", () => {
     expect(formProgress(fields, fill(6), all.slice(0, 6)).state).toBe("started");
   });
 });
+
+it("takes no thousand-letter answer whole, and no answer made of pictures", () => {
+  expect(cleanAnswer(field("text"), "अ".repeat(1000))).toMatchObject({ value: "अ".repeat(200) });
+  expect(cleanAnswer(field("text"), "🔥🔥🔥")).toEqual({ problem: "empty" });
+  for (const wrong of ["12345", "0000000000"]) expect(cleanAnswer(field("mobile"), wrong)).toEqual({ problem: "mobile" });
+});
