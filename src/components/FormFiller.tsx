@@ -6,13 +6,15 @@ import { getLanguage, type LanguageCode } from "@/config/languages";
 import { askAboutPaper, formPdf, toErrorCode } from "@/lib/browser-api";
 import type { ErrorCode } from "@/lib/errors";
 import { cleanAnswer, formProgress, readConfirmation, type FormField, type FormProblem } from "@/lib/form-values";
+import { formMessage } from "@/lib/export";
 import { formText, isSampleForm } from "@/lib/forms";
 import type { PaperAnswer } from "@/lib/paper";
 import { savedWork } from "@/lib/storage/browser-store";
 import type { FormData, SavedSession } from "@/lib/storage/session-store";
 import { ErrorMessage } from "./AppScreen";
+import { ExportButtons } from "./ExportButtons";
 import { FormSheet } from "./FormSheet";
-import { CopyIcon, DownloadIcon, PenIcon, ShareIcon } from "./icons";
+import { HelpIcon, PenIcon } from "./icons";
 import { useLanguage, type MessageKey } from "./LanguageProvider";
 import { ListenButton } from "./ListenButton";
 import { useSession } from "./SessionProvider";
@@ -47,12 +49,10 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
   const [draft, setDraft] = useState<{ value: string; masked: boolean } | null>(null);
   const [problem, setProblem] = useState<FormProblem | null>(null);
   const [error, setError] = useState<ErrorCode | null>(null);
-  const [flash, setFlash] = useState<{ id: string; turn: number } | null>(null);
+  const [flash, setFlash] = useState<{ id: string; turn: number; thanks: string } | null>(null);
   const [asking, setAsking] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
-  const [note, setNote] = useState<"copied" | "downloaded" | null>(null);
-  const [makingPdf, setMakingPdf] = useState(false);
 
   const { form, values, visited } = data;
   const total = form.fields.length;
@@ -80,7 +80,6 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
     setProblem(null);
     setError(null);
     setAsking(false);
-    setNote(null);
     store({ ...data, ...change, step: nextStep });
     router.push(url(nextStep, "clerk"), { scroll: false });
   }
@@ -93,17 +92,20 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
     return found >= 0 ? found + 1 : total + 1;
   }
 
-  const question = field && `${t("tellDetail")} ${labelOf(field)}`;
+  const questionFor = (f: FormField) => (data.sample ? t(`q_${f.id}` as MessageKey) : t("q_custom").replace("{label}", labelOf(f)));
+  const question = field && questionFor(field);
   const confirming = field && draft && `${labelOf(field)}: ${optionText(draft.value)}. ${t("isCorrect")}`;
 
   // Read each question aloud once: many people using this cannot read the screen.
   const { announce: speak } = speech;
   const spoken = useRef<string | null>(null);
+  const thanks = useRef<string | null>(null);
   useEffect(() => {
     const text = question ?? null;
     if (!text || spoken.current === text) return;
     spoken.current = text;
-    speak(text);
+    speak(thanks.current ? `${thanks.current} ${text}` : text);
+    thanks.current = null;
   }, [question, speak]);
 
   function answer(text: string) {
@@ -130,7 +132,9 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
     if (!field || !draft) return;
     const filled = { ...values, [field.id]: draft.value };
     const seen = [...new Set([...visited, field.id])];
-    setFlash({ id: field.id, turn: Date.now() });
+    // A different short thank-you each time, so that it does not sound like a machine.
+    thanks.current = t(`ack_${((Object.keys(filled).length % 3) + 1) as 1 | 2 | 3}`);
+    setFlash({ id: field.id, turn: Date.now(), thanks: thanks.current });
     go(after(step - 1, seen, filled), { values: filled, visited: seen });
   }
 
@@ -163,50 +167,11 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
 
   const answerText = (reply: PaperAnswer) => (reply.inPaper ? reply.answer || reply.sources.join("\n") : `${t("notInForm")}\n${reply.answer}`.trim());
 
-  function show(done: "copied" | "downloaded") {
-    setNote(done);
-    setTimeout(() => setNote(null), 3500);
-  }
-
-  function saveFile(blob: Blob, name: string) {
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
-    show("downloaded");
-  }
-
-  async function pdf() {
-    setMakingPdf(true);
+  function makePdf() {
     setError(null);
-    try {
-      const rows = form.fields.map((f) => ({ label: f.label, own: language === "en-IN" ? "" : labelOf(f), value: values[f.id] ?? "" }));
-      const own = language === "en-IN" ? "" : subtitle;
-      saveFile(await formPdf({ office: form.office, title: form.title, subtitle: own, rtl: getLanguage(language).dir === "rtl", rows, attachments: form.attachments, byHand: form.byHand }), "form.pdf");
-    } catch {
-      // The phone can make the PDF itself from the print page.
-      window.print();
-    }
-    setMakingPdf(false);
-  }
-
-  async function share() {
-    setError(null);
-    const text = formText(form, values);
-    if (navigator.share) {
-      try {
-        return await navigator.share({ title: form.title, text });
-      } catch (cause) {
-        if (cause instanceof DOMException && cause.name === "AbortError") return; // Closed by the person.
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(text);
-      show("copied");
-    } catch {
-      setError("service");
-    }
+    const own = language !== "en-IN";
+    const rows = form.fields.map((f) => ({ label: f.label, own: own ? labelOf(f) : "", value: values[f.id] ?? "" }));
+    return formPdf({ office: form.office, title: form.title, subtitle: own ? subtitle : "", rtl: getLanguage(language).dir === "rtl", rows, attachments: form.attachments, byHand: form.byHand });
   }
 
   function coverLetter() {
@@ -294,10 +259,17 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
           ) : field ? (
             <section className="mt-5">
               {step === 1 && !values[field.id] && data.sample && <p className="mb-4 rounded-xl border border-marigold bg-white p-3 text-base">{t("formDemoNote")}</p>}
-              <p className="text-muted">
-                {t("tellDetail")} {field.optional && <span className="rounded-full bg-white px-2">{t("optional")}</span>}
+              {flash && !draft && !problem && (
+                <p key={flash.turn} data-thanks className="text-base font-semibold text-emerald-800">
+                  ✓ {flash.thanks}
+                </p>
+              )}
+              <h1 data-question={field.id} className="text-xl leading-snug font-bold sm:text-2xl">
+                {question}
+              </h1>
+              <p className="mt-1 text-base text-muted">
+                {labelOf(field)} {field.optional && <span className="rounded-full border border-line bg-white px-2 text-sm">{t("optional")}</span>}
               </p>
-              <h1 className="text-2xl leading-relaxed font-bold">{labelOf(field)}</h1>
               <div className="mt-2">{listenTo && <ListenButton text={listenTo} />}</div>
               <div role="status">
                 {problem && <p className="mt-4 rounded-xl border-2 border-alert bg-white p-4 text-lg font-semibold text-alert">{t(`form_problem_${problem}`)}</p>}
@@ -350,7 +322,8 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
                   }}
                   className={PLAIN}
                 >
-                  ? {t("askForm")}
+                  <HelpIcon size={16} />
+                  {t("askForm")}
                 </button>
               </div>
             </section>
@@ -376,25 +349,8 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
                 </div>
               )}
               <div className="mt-5 space-y-3">
-                <button type="button" onClick={pdf} disabled={makingPdf} className="flex min-h-16 w-full items-center justify-center gap-3 rounded-xl bg-leaf px-4 text-xl font-bold text-white active:bg-leaf-dark disabled:bg-line disabled:text-muted">
-                  <DownloadIcon />
-                  {t(makingPdf ? "makingPdf" : "downloadPdf")}
-                </button>
-                <button type="button" onClick={() => saveFile(new Blob([formText(form, values)], { type: "text/plain;charset=utf-8" }), "form.txt")} className={PLAIN}>
-                  <DownloadIcon />
-                  {t("downloadText")}
-                </button>
-                <a href={`https://wa.me/?text=${encodeURIComponent(formText(form, values))}`} target="_blank" rel="noreferrer" className={PLAIN}>
-                  <ShareIcon />
-                  {t("shareWhatsApp")}
-                </a>
-                <button type="button" onClick={share} className={PLAIN}>
-                  <CopyIcon />
-                  {t("copyLetter")}
-                </button>
-                <p role="status" className="min-h-8 text-center text-lg font-bold text-emerald-800">
-                  {note && `✓ ${t(note)}`}
-                </p>
+                {/* Without our server the phone can still make the PDF itself, from the print page. */}
+                <ExportButtons withText text={formText(form, values)} message={formMessage(form, values)} fileName="arjimitra-form" makePdf={makePdf} onPdfError={() => window.print()} />
                 <button type="button" onClick={coverLetter} className={PLAIN}>
                   <PenIcon />
                   {t("writeLetter")}

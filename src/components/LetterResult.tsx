@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { getLanguage, isLanguageCode, LANGUAGES, type LanguageCode } from "@/config/languages";
+import { getLanguage, isLanguageCode, langTag, LANGUAGES, type LanguageCode } from "@/config/languages";
 import { letterPdf, toErrorCode, writeLetter, type LetterFacts, type WrittenLetter } from "@/lib/browser-api";
 import type { ErrorCode } from "@/lib/errors";
+import { letterMessage } from "@/lib/export";
 import { blanksIn, letterText, type Letter, type Said } from "@/lib/letter";
 import { ErrorMessage } from "./AppScreen";
-import { CopyIcon, DownloadIcon, ShareIcon } from "./icons";
+import { ExportButtons } from "./ExportButtons";
 import { useLanguage } from "./LanguageProvider";
 import { ListenButton } from "./ListenButton";
 import { useSpeech } from "./SpeechProvider";
@@ -31,8 +32,6 @@ export function LetterResult({ facts, ownLanguage, written, officeLanguage, onCh
   const { language, said } = facts;
   const { office, own } = written;
   const [busy, setBusy] = useState(false);
-  const [makingPdf, setMakingPdf] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [error, setError] = useState<ErrorCode | null>(null);
   const blanks = useMemo(() => blanksIn(own), [own]);
 
@@ -61,32 +60,6 @@ export function LetterResult({ facts, ownLanguage, written, officeLanguage, onCh
       setError(toErrorCode(cause));
     }
     setBusy(false);
-  }
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(letterText(office));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      setError("service");
-    }
-  }
-
-  async function download() {
-    setError(null);
-    setMakingPdf(true);
-    try {
-      const url = URL.createObjectURL(await letterPdf(office, officeLanguage));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "letter.pdf";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    } catch (cause) {
-      setError(toErrorCode(cause));
-    }
-    setMakingPdf(false);
   }
 
   const [ownWritten, setOwnWritten] = useState(ownLanguage);
@@ -122,25 +95,18 @@ export function LetterResult({ facts, ownLanguage, written, officeLanguage, onCh
       )}
 
       <p className="mt-5 text-lg font-semibold">{t("checkLetter")}</p>
-      <div className="mt-4 space-y-3">
-        <button
-          type="button"
-          onClick={download}
-          disabled={makingPdf || busy}
-          className="flex min-h-16 w-full items-center justify-center gap-3 rounded-xl bg-leaf px-4 text-xl font-bold text-white active:bg-leaf-dark disabled:bg-line disabled:text-muted"
-        >
-          <DownloadIcon />
-          {t(makingPdf ? "makingPdf" : "downloadPdf")}
-        </button>
-        {/* Opens WhatsApp with the letter filled in. The person picks who gets it and sends it. */}
-        <a href={`https://wa.me/?text=${encodeURIComponent(letterText(office))}`} target="_blank" rel="noreferrer" className={ACTION}>
-          <ShareIcon />
-          {t("shareWhatsApp")}
-        </a>
-        <button type="button" onClick={copy} className={ACTION}>
-          <CopyIcon />
-          <span aria-live="polite">{t(copied ? "copied" : "copyLetter")}</span>
-        </button>
+      <div className="mt-4">
+        <ExportButtons
+          text={letterText(office)}
+          message={letterMessage(office)}
+          fileName="arjimitra-letter"
+          makePdf={() => {
+            setError(null);
+            return letterPdf(office, officeLanguage);
+          }}
+          onPdfError={(cause) => setError(toErrorCode(cause))}
+          disabled={busy}
+        />
       </div>
       <OfficeLanguage value={officeLanguage} disabled={busy} onChange={(next) => void change(said, next, false)} />
       <ErrorMessage code={error ?? speech.error} />
@@ -167,7 +133,7 @@ const plain = (blank: string) => blank.replace(/[[\]]/g, "");
 
 function LetterView({ letter, language }: { letter: Letter; language: LanguageCode }) {
   return (
-    <article lang={language} dir={getLanguage(language).dir} className="rounded-xl border-2 border-line bg-white p-4 text-lg break-words whitespace-pre-line">
+    <article lang={langTag(language)} dir={getLanguage(language).dir} className="rounded-xl border-2 border-line bg-white p-4 text-lg break-words whitespace-pre-line">
       {letterText(letter)
         .split(/(\[[^\]]+\])/)
         .map((part, i) => (i % 2 ? <mark key={i} className="bg-marigold px-1 font-semibold text-ink">{part}</mark> : part))}
@@ -186,7 +152,8 @@ export function OfficeLanguage({ value, onChange, disabled }: { value: LanguageC
         onChange={(event) => isLanguageCode(event.target.value) && onChange(event.target.value)}
         className="mt-2 block min-h-14 w-full rounded-xl border-2 border-line bg-white px-3 text-xl"
       >
-        {LANGUAGES.map(({ code, nativeName }) => (
+        {/* Offices do not take letters in Hinglish. */}
+        {LANGUAGES.filter(({ code }) => code !== "hinglish").map(({ code, nativeName }) => (
           <option key={code} value={code}>
             {nativeName}
           </option>
