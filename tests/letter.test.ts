@@ -19,8 +19,7 @@ import {
   withoutInventedEnclosure,
   withoutInventedLaw,
   type Letter,
-  type LetterFact,
-} from "@/lib/letter";
+  type LetterFact, signWithNameInBody } from "@/lib/letter";
 import { letterHtml } from "@/lib/letter-pdf";
 
 vi.mock("server-only", () => ({}));
@@ -172,5 +171,17 @@ describe("letterHtml", () => {
     expect(html).toContain('dir="rtl"');
     expect(html).toContain('font-family:"arabic"');
     expect(html).not.toContain('font-family:"tamil"');
+  });
+});
+
+describe("signWithNameInBody", () => {
+  it.each([
+    [["[Your name]", "Pune"], "My name is Sunita Devi and I am writing about a bill.", ["Sunita Devi", "Pune"]],
+    [["[Your name]"], "My name is Ramesh K. Patil. My bill is wrong.", ["Ramesh K. Patil"]],
+    [["[Your name]"], "My bill is wrong.", ["[Your name]"]],
+    [["[Your name]"], "My name is [Your name].", ["[Your name]"]],
+    [["R. Patil"], "My name is Ramesh Patil.", ["R. Patil"]],
+  ])("%j + %s", (sender, body, signed) => {
+    expect(signWithNameInBody(sender, [body])).toEqual(signed);
   });
 });

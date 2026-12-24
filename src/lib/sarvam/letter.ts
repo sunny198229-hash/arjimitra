@@ -25,6 +25,7 @@ import {
   type Letter,
   type LetterFact,
   type Said,
+  signWithNameInBody,
 } from "../letter";
 import { chatStructured } from "./chat";
 import { translateFormal, translateList } from "./translate";
@@ -162,6 +163,7 @@ export async function writeLetter(paper: string[], said: Said[], code: LanguageC
       // The first line is the name, perhaps spelled another way. Use the spelling the person gave.
       letter.sender.splice(0, /[\d,[]/.test(letter.sender[0]!) ? 0 : 1, name);
     }
+    letter.sender = signWithNameInBody(letter.sender, letter.body);
     const written = letterParts(letter).join("\n").toLowerCase();
 
     const problems = [

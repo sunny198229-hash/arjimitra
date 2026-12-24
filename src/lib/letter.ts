@@ -217,6 +217,13 @@ export function fillName(text: string, name: string): string {
 export const OFFICE_BLANK = `[${LETTER_FACTS.office}]`;
 const TITLE = /^(?:to,?\s+)?(?:(?:smt|shri|sri|mrs|mr|ms|miss|kumari|dr)\b\.?\s*)?/i;
 
+/** Signs with the name the letter itself gives, for people who said it without being asked. */
+export function signWithNameInBody(sender: string[], body: string[]): string[] {
+  // A full stop belongs to the name only after an initial.
+  const name = /\bMy name is ((?:\p{Lu}\.|\p{Lu}\p{L}*)(?: (?:\p{Lu}\.|\p{Lu}\p{L}*)){0,3})/u.exec(body.join("\n"))?.[1];
+  return name ? sender.map((line) => (line === "[Your name]" ? name : line)) : sender;
+}
+
 /** The address lines of the office. A line with the sender's own name is a mistake, and "the bank" is no name. */
 export function officeLines(to: string[], sender: string[]): string[] {
   const name = (sender[0] ?? "").split(",")[0]!.replace(TITLE, "").trim().toLowerCase();
