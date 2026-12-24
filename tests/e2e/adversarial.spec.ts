@@ -72,6 +72,7 @@ test("a confirmed answer lights up on the form, and every language keeps it", as
   await page.getByRole("button", { name: "Skip" }).click();
   await expect(page.locator("[data-badge=pending]:visible").first()).toContainText("3 / 10 — 1 pending");
   await expect(page.getByText("FILLED ✓")).toHaveCount(0);
+  await expect(page).toHaveURL(/step=5&tab=clerk/);
 
   for (const [code, dir] of [["hinglish", "ltr"], ["mr-IN", "ltr"], ["ur-IN", "rtl"], ["en-IN", "ltr"]] as const) {
     await page.locator("header select").selectOption(code);

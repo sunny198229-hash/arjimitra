@@ -58,7 +58,7 @@
   "letterIntro": "मुझे बताएं कि पत्र किस बारे में है। यह एक शिकायत, एक अनुरोध, एक छुट्टी पत्र, एक बैंक को पत्र, या एक आरटीआई आवेदन हो सकता है।",
   "replyOffer": "क्या मैं जवाब लिखूं?",
   "replyOfferNote": "मैं इस पेपर से विवरण का उपयोग करूंगा।",
-  "replyIntro": "What do you want to tell the office? I already have the values from the paper.",
+  "replyIntro": "आप कार्यालय को क्या बताना चाहते हैं? कागज़ की जानकारी मेरे पास पहले से है।",
   "officeLanguage": "कार्यालय को आवश्यक भाषा",
   "question": "प्रश्न",
   "ask_payment_date": "आपने किस तारीख को भुगतान किया?",
