@@ -12,3 +12,22 @@ it.each(LANGUAGE_CODES.filter((code) => !["en-IN", "hinglish"].includes(code)))(
   });
   expect(left).toEqual([]);
 });
+
+/** The script each language is written in. A letter from another one is a slip of the keyboard. */
+const SCRIPTS: Record<string, RegExp> = {
+  "hi-IN": /\p{Script=Devanagari}/u, "mr-IN": /\p{Script=Devanagari}/u, "bn-IN": /\p{Script=Bengali}/u, "as-IN": /\p{Script=Bengali}/u, "te-IN": /\p{Script=Telugu}/u,
+  "ta-IN": /\p{Script=Tamil}/u, "gu-IN": /\p{Script=Gujarati}/u, "kn-IN": /\p{Script=Kannada}/u, "ml-IN": /\p{Script=Malayalam}/u, "pa-IN": /\p{Script=Gurmukhi}/u,
+  "od-IN": /\p{Script=Oriya}/u, "ur-IN": /\p{Script=Arabic}/u,
+};
+it.each(Object.keys(SCRIPTS))("%s uses only its own letters", (code) => {
+  const strange = Object.entries(read(code)).filter(([key, text]) => key !== "voiceIn" && [...text].some((letter) => /\p{L}/u.test(letter) && !/[\p{Script=Latin}\p{Script=Common}]/u.test(letter) && !SCRIPTS[code]!.test(letter)));
+  expect(strange).toEqual([]);
+});
+
+it("has every text in every language", () => {
+  const english = read("en-IN");
+  for (const code of LANGUAGE_CODES) {
+    expect(Object.keys(read(code)).sort(), code).toEqual(Object.keys(english).sort());
+    expect(Object.entries(read(code)).filter(([, text]) => !text.trim()), code).toEqual([]);
+  }
+});

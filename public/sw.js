@@ -1,8 +1,8 @@
 // Keeps the app's own files, so that saved work opens without a connection.
 // Pages hold no personal data: papers, forms and letters live in the browser's storage.
 // Answers from /api/ are never kept.
-const CACHE = "arjimitra-4";
-const PAGES = ["/", "/history", "/form", "/understand", "/letter", "/login"];
+const CACHE = "arjimitra-5";
+const PAGES = ["/", "/history", "/form", "/understand", "/letter", "/login", "/privacy", "/terms"];
 const SAVED_PAGE = /^\/(form|understand|letter)\/[^/]+$/;
 
 self.addEventListener("install", (event) => {
