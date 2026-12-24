@@ -6,7 +6,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "ArjiMitra",
-  description: "Speak in your language. Get help with papers, forms and letters.",
+  description: "Speak in your language. Get help with papers and letters.",
   icons: { icon: "/icon-192.png", apple: "/icon-192.png" },
 };
 

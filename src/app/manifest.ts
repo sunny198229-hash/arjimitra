@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "ArjiMitra",
     short_name: "ArjiMitra",
-    description: "Speak in your language. Get help with papers, forms and letters.",
+    description: "Speak in your language. Get help with papers and letters.",
     start_url: "/",
     display: "standalone",
     background_color: "#f4f7f3",
