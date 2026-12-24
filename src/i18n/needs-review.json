@@ -107,7 +107,16 @@
     "ask_office",
     "ask_address",
     "ask_name",
-    "letterGreeting"
+    "letterGreeting",
+    "trySample",
+    "sampleNote",
+    "sampleScam",
+    "sampleScamNote",
+    "sampleWater",
+    "sampleWaterNote",
+    "sampleBank",
+    "sampleBankNote",
+    "sampleLabel"
   ],
   "te-IN": [
     "chooseLanguage",
@@ -217,7 +226,16 @@
     "ask_office",
     "ask_address",
     "ask_name",
-    "letterGreeting"
+    "letterGreeting",
+    "trySample",
+    "sampleNote",
+    "sampleScam",
+    "sampleScamNote",
+    "sampleWater",
+    "sampleWaterNote",
+    "sampleBank",
+    "sampleBankNote",
+    "sampleLabel"
   ],
   "kn-IN": [
     "chooseLanguage",
@@ -327,7 +345,16 @@
     "ask_office",
     "ask_address",
     "ask_name",
-    "letterGreeting"
+    "letterGreeting",
+    "trySample",
+    "sampleNote",
+    "sampleScam",
+    "sampleScamNote",
+    "sampleWater",
+    "sampleWaterNote",
+    "sampleBank",
+    "sampleBankNote",
+    "sampleLabel"
   ],
   "ur-IN": [
     "chooseLanguage",
@@ -437,7 +464,16 @@
     "ask_office",
     "ask_address",
     "ask_name",
-    "letterGreeting"
+    "letterGreeting",
+    "trySample",
+    "sampleNote",
+    "sampleScam",
+    "sampleScamNote",
+    "sampleWater",
+    "sampleWaterNote",
+    "sampleBank",
+    "sampleBankNote",
+    "sampleLabel"
   ],
   "as-IN": [
     "chooseLanguage",
@@ -547,7 +583,16 @@
     "ask_office",
     "ask_address",
     "ask_name",
-    "letterGreeting"
+    "letterGreeting",
+    "trySample",
+    "sampleNote",
+    "sampleScam",
+    "sampleScamNote",
+    "sampleWater",
+    "sampleWaterNote",
+    "sampleBank",
+    "sampleBankNote",
+    "sampleLabel"
   ],
   "pa-IN": [
     "chooseLanguage",
@@ -657,7 +702,16 @@
     "ask_office",
     "ask_address",
     "ask_name",
-    "letterGreeting"
+    "letterGreeting",
+    "trySample",
+    "sampleNote",
+    "sampleScam",
+    "sampleScamNote",
+    "sampleWater",
+    "sampleWaterNote",
+    "sampleBank",
+    "sampleBankNote",
+    "sampleLabel"
   ],
   "ml-IN": [
     "chooseLanguage",
@@ -767,7 +821,16 @@
     "ask_office",
     "ask_address",
     "ask_name",
-    "letterGreeting"
+    "letterGreeting",
+    "trySample",
+    "sampleNote",
+    "sampleScam",
+    "sampleScamNote",
+    "sampleWater",
+    "sampleWaterNote",
+    "sampleBank",
+    "sampleBankNote",
+    "sampleLabel"
   ],
   "od-IN": [
     "chooseLanguage",
@@ -877,7 +940,16 @@
     "ask_office",
     "ask_address",
     "ask_name",
-    "letterGreeting"
+    "letterGreeting",
+    "trySample",
+    "sampleNote",
+    "sampleScam",
+    "sampleScamNote",
+    "sampleWater",
+    "sampleWaterNote",
+    "sampleBank",
+    "sampleBankNote",
+    "sampleLabel"
   ],
   "hi-IN": [
     "chooseLanguage",
@@ -987,7 +1059,16 @@
     "ask_office",
     "ask_address",
     "ask_name",
-    "letterGreeting"
+    "letterGreeting",
+    "trySample",
+    "sampleNote",
+    "sampleScam",
+    "sampleScamNote",
+    "sampleWater",
+    "sampleWaterNote",
+    "sampleBank",
+    "sampleBankNote",
+    "sampleLabel"
   ],
   "bn-IN": [
     "chooseLanguage",
@@ -1097,7 +1178,16 @@
     "ask_office",
     "ask_address",
     "ask_name",
-    "letterGreeting"
+    "letterGreeting",
+    "trySample",
+    "sampleNote",
+    "sampleScam",
+    "sampleScamNote",
+    "sampleWater",
+    "sampleWaterNote",
+    "sampleBank",
+    "sampleBankNote",
+    "sampleLabel"
   ],
   "gu-IN": [
     "chooseLanguage",
@@ -1207,7 +1297,16 @@
     "ask_office",
     "ask_address",
     "ask_name",
-    "letterGreeting"
+    "letterGreeting",
+    "trySample",
+    "sampleNote",
+    "sampleScam",
+    "sampleScamNote",
+    "sampleWater",
+    "sampleWaterNote",
+    "sampleBank",
+    "sampleBankNote",
+    "sampleLabel"
   ],
   "mr-IN": [
     "chooseLanguage",
@@ -1317,6 +1416,15 @@
     "ask_office",
     "ask_address",
     "ask_name",
-    "letterGreeting"
+    "letterGreeting",
+    "trySample",
+    "sampleNote",
+    "sampleScam",
+    "sampleScamNote",
+    "sampleWater",
+    "sampleWaterNote",
+    "sampleBank",
+    "sampleBankNote",
+    "sampleLabel"
   ]
 }

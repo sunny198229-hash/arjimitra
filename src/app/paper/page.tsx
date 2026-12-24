@@ -1,20 +1,27 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { AppScreen, ErrorMessage } from "@/components/AppScreen";
 import { CameraIcon, FileIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ListenButton } from "@/components/ListenButton";
 import { PaperResult } from "@/components/PaperResult";
+import { NOTICE_TEXT } from "@/components/Samples";
 import { useSession } from "@/components/SessionProvider";
 import { useSpeech } from "@/components/SpeechProvider";
 import type { LanguageCode } from "@/config/languages";
-import { explainPaper, sendPaper, toErrorCode, waitForPaper } from "@/lib/browser-api";
+import { explainPaper, explainSample, sendPaper, toErrorCode, waitForPaper } from "@/lib/browser-api";
 import type { ErrorCode } from "@/lib/errors";
 import { preparePaper, type PreparedPaper } from "@/lib/prepare-paper";
+import { isSampleNotice, SAMPLE_NOTICES } from "@/lib/samples";
 
 export default function PaperPage() {
-  return <AppScreen>{(language) => <UnderstandPaper language={language} />}</AppScreen>;
+  return (
+    <Suspense>
+      <AppScreen>{(language) => <UnderstandPaper language={language} />}</AppScreen>
+    </Suspense>
+  );
 }
 
 type Step = "sendingPaper" | "readingPaper" | "explainingPaper";
@@ -26,6 +33,9 @@ function UnderstandPaper({ language }: { language: LanguageCode }) {
   const session = useSession();
   // Coming back from a letter shows the same paper again.
   const result = session.paper?.language === language ? session.paper.result : null;
+  const router = useRouter();
+  const wanted = useSearchParams().get("sample");
+  const sample = isSampleNotice(wanted) ? wanted : null;
   const [step, setStep] = useState<Step | null>(null);
   const [pages, setPages] = useState({ read: 0, total: 0 });
   const [error, setError] = useState<ErrorCode | null>(null);
@@ -45,6 +55,7 @@ function UnderstandPaper({ language }: { language: LanguageCode }) {
     setPaper(null);
     session.update({ paper: null });
     setError(null);
+    if (sample) router.replace("/paper");
     window.scrollTo(0, 0);
   }
 
@@ -61,11 +72,17 @@ function UnderstandPaper({ language }: { language: LanguageCode }) {
   }
 
   async function explain() {
-    if (!paper) return;
+    if (!paper && !sample) return;
     speech.stop();
     setError(null);
     const { signal } = leaving.current;
     try {
+      if (!paper) {
+        setStep("explainingPaper");
+        session.update({ paper: { result: await explainSample(sample!, language, signal), language, turns: [] } });
+        window.scrollTo(0, 0);
+        return;
+      }
       if (!jobId.current) {
         setStep("sendingPaper");
         jobId.current = await sendPaper(paper.file, signal);
@@ -103,11 +120,11 @@ function UnderstandPaper({ language }: { language: LanguageCode }) {
     );
   }
 
-  if (paper) {
-    const warning = paper.problem && t(`photo_${paper.problem}`);
+  if (paper || sample) {
+    const warning = paper?.problem && t(`photo_${paper.problem}`);
     return (
       <>
-        <h1 className="mt-4 text-2xl font-bold">{t("yourPaper")}</h1>
+        <h1 className="mt-4 text-2xl font-bold">{t(sample && !paper ? NOTICE_TEXT[sample].title : "yourPaper")}</h1>
         {warning && (
           <div role="alert" className="mt-4 rounded-xl border-2 border-marigold bg-white p-4">
             <p className="mb-3 text-xl font-semibold">{warning}</p>
@@ -115,7 +132,16 @@ function UnderstandPaper({ language }: { language: LanguageCode }) {
           </div>
         )}
         <ErrorMessage code={error ?? speech.error} />
-        {paper.preview ? (
+        {!paper ? (
+          <article lang="en" dir="ltr" className="mt-4 space-y-2 rounded-xl border border-line bg-white p-5 text-base break-words shadow-xs">
+            <p lang={language} dir="auto" className="font-bold text-alert">
+              {t("sampleLabel")}
+            </p>
+            {SAMPLE_NOTICES[sample!].map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </article>
+        ) : paper.preview ? (
           // eslint-disable-next-line @next/next/no-img-element -- a photo held in memory
           <img src={paper.preview} alt={t("yourPaper")} className="mt-4 max-h-[45dvh] w-full rounded-xl border-2 border-line bg-white object-contain" />
         ) : (

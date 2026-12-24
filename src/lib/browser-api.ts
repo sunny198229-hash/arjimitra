@@ -2,6 +2,7 @@ import type { LanguageCode } from "@/config/languages";
 import { AppError, isErrorCode, type ErrorCode } from "./errors";
 import type { Letter, LetterFact, Said } from "./letter";
 import type { Explanation, PaperAnswer } from "./paper";
+import type { SampleNotice } from "./samples";
 
 async function send<T>(path: string, body: FormData | object, timeoutMs: number, read: (response: Response) => Promise<T>, signal?: AbortSignal): Promise<T> {
   if (!navigator.onLine) throw new AppError("offline");
@@ -70,6 +71,10 @@ export async function waitForPaper(jobId: string, signal: AbortSignal, onProgres
 
 export async function explainPaper(jobId: string, language: LanguageCode, signal: AbortSignal): Promise<ExplainedPaper> {
   return post<ExplainedPaper>("/api/paper/explain", { jobId, language }, 120_000, signal);
+}
+
+export async function explainSample(sample: SampleNotice, language: LanguageCode, signal: AbortSignal): Promise<ExplainedPaper> {
+  return post<ExplainedPaper>("/api/paper/explain", { sample, language }, 120_000, signal);
 }
 
 export async function askAboutPaper(

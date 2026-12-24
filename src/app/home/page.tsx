@@ -7,6 +7,7 @@ import { AppScreen, ErrorMessage } from "@/components/AppScreen";
 import { FileIcon, PenIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ListenButton } from "@/components/ListenButton";
+import { Samples } from "@/components/Samples";
 import { useSession } from "@/components/SessionProvider";
 import { useSpeech } from "@/components/SpeechProvider";
 import { VoiceInput } from "@/components/VoiceInput";
@@ -85,6 +86,7 @@ function Home({ language }: { language: LanguageCode }) {
           </li>
         ))}
       </ul>
+      <Samples />
     </>
   );
 }
