@@ -1,4 +1,4 @@
-Non-English-speaking Indian households and first-time smartphone users struggle to read English official notices, spot scam demands, fill paper forms, and write formal replies—which costs them tout fees, missed deadlines, rejected applications, and scam losses.
+Non English-speaking Indian households and first-time smartphone users struggle to read English official notices, spot scam demands, fill paper forms, and write formal replies—which costs them tout fees, missed deadlines, rejected applications, and scam losses.
 
 **Live app: https://arjimitra.vercel.app** (opens at once, no login)
 
