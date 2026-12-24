@@ -118,7 +118,7 @@ describe("scam signs", () => {
       { kind: "arrest", source: lines[1] },
       { kind: "otp", source: lines[0] },
     ]);
-    expect(scamSigns([{ kind: "arrest", quote: "police will come", line: 1 }], lines)).toEqual([]);
+    expect(scamSigns([{ kind: "arrest", quote: "police will come", line: 1 }], ["Your bill is ready."])).toEqual([]);
   });
 
   it("does not treat a safety warning as a scam", () => {

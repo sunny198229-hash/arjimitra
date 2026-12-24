@@ -26,8 +26,9 @@ export const MAX_VALUE_CHARS = 200;
 
 /** Cleans an answer before the person is asked to confirm it. Plain code, so the reply is never a model's own thinking. */
 export function cleanAnswer(field: FormField, input: string, today: Date = new Date()): Cleaned {
-  const text = input.replace(/\s+/g, " ").trim().slice(0, MAX_VALUE_CHARS);
-  if (!text) return { problem: "empty" };
+  const text = input.replace(/\s+/g, " ").trim().slice(0, MAX_VALUE_CHARS).replace(/[\uD800-\uDBFF]$/, "");
+  // Only signs or emoji are not an answer to any question on a form.
+  if (!/[\p{L}\p{N}]/u.test(text)) return { problem: "empty" };
   const digits = toAsciiDigits(digitsFromWords(text)).replace(/\D/g, "");
   const done = (value: string | null, problem: FormProblem): Cleaned => (value ? { value, masked: false } : { problem });
   switch (field.kind) {

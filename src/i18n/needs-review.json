@@ -265,7 +265,8 @@
     "activeProfile",
     "switchProfile",
     "pending",
-    "navSaved"
+    "navSaved",
+    "scam_cutoff"
   ],
   "te-IN": [
     "chooseLanguage",
@@ -533,7 +534,8 @@
     "activeProfile",
     "switchProfile",
     "pending",
-    "navSaved"
+    "navSaved",
+    "scam_cutoff"
   ],
   "kn-IN": [
     "chooseLanguage",
@@ -801,7 +803,8 @@
     "activeProfile",
     "switchProfile",
     "pending",
-    "navSaved"
+    "navSaved",
+    "scam_cutoff"
   ],
   "ur-IN": [
     "chooseLanguage",
@@ -1069,7 +1072,8 @@
     "activeProfile",
     "switchProfile",
     "pending",
-    "navSaved"
+    "navSaved",
+    "scam_cutoff"
   ],
   "as-IN": [
     "chooseLanguage",
@@ -1337,7 +1341,8 @@
     "activeProfile",
     "switchProfile",
     "pending",
-    "navSaved"
+    "navSaved",
+    "scam_cutoff"
   ],
   "pa-IN": [
     "chooseLanguage",
@@ -1605,7 +1610,8 @@
     "activeProfile",
     "switchProfile",
     "pending",
-    "navSaved"
+    "navSaved",
+    "scam_cutoff"
   ],
   "ml-IN": [
     "chooseLanguage",
@@ -1873,7 +1879,8 @@
     "activeProfile",
     "switchProfile",
     "pending",
-    "navSaved"
+    "navSaved",
+    "scam_cutoff"
   ],
   "od-IN": [
     "chooseLanguage",
@@ -2141,7 +2148,8 @@
     "activeProfile",
     "switchProfile",
     "pending",
-    "navSaved"
+    "navSaved",
+    "scam_cutoff"
   ],
   "hi-IN": [
     "chooseLanguage",
@@ -2409,7 +2417,8 @@
     "activeProfile",
     "switchProfile",
     "pending",
-    "navSaved"
+    "navSaved",
+    "scam_cutoff"
   ],
   "bn-IN": [
     "chooseLanguage",
@@ -2677,7 +2686,8 @@
     "activeProfile",
     "switchProfile",
     "pending",
-    "navSaved"
+    "navSaved",
+    "scam_cutoff"
   ],
   "gu-IN": [
     "chooseLanguage",
@@ -2945,7 +2955,8 @@
     "activeProfile",
     "switchProfile",
     "pending",
-    "navSaved"
+    "navSaved",
+    "scam_cutoff"
   ],
   "mr-IN": [
     "chooseLanguage",
@@ -3213,6 +3224,7 @@
     "activeProfile",
     "switchProfile",
     "pending",
-    "navSaved"
+    "navSaved",
+    "scam_cutoff"
   ]
 }

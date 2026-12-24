@@ -249,6 +249,7 @@
   "switchProfile": "Profile badlein",
   "pending": "baaki",
   "navSaved": "Saved",
+  "scam_cutoff": "Ismein likha hai ki aapka connection bahut jaldi kaat diya jayega, taaki aap jaldbaazi karein.",
   "tryAgain": "Phir koshish karein",
   "error_mic_denied": "Microphone band hai. Browser settings mein allow karein, ya type karein.",
   "error_mic_missing": "Microphone nahi mila. Aap type kar sakte hain.",

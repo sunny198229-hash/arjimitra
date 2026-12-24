@@ -1,8 +1,10 @@
 import { maskAadhaar, toAsciiDigits } from "./aadhaar";
+import { findTricks, refusesOtp } from "./scam-words";
 import { splitSentences, splitText } from "./split-text";
 
 export const SCAM_KINDS = ["otp", "upi", "arrest"] as const;
-export type ScamKind = (typeof SCAM_KINDS)[number];
+/** The model looks for the first three. "cutoff" is found only by our own search. */
+export type ScamKind = (typeof SCAM_KINDS)[number] | "cutoff";
 
 /** Something the paper says, with the line it was read from. */
 export type Fact = { text: string; source: string };
@@ -135,7 +137,7 @@ export function agreeOn(facts: (Fact | null)[]): Fact | null {
 
 /** "Never share your OTP" is good advice, not a request for one. */
 export function isSafetyWarning(line: string): boolean {
-  return OTP_WARNING.test(line);
+  return OTP_WARNING.test(line) || refusesOtp(line);
 }
 
 /** Removes "You can see this on line 13": the person never sees our line numbers. */
@@ -157,7 +159,7 @@ const PERSONAL_UPI =
   /[\w.-]{2,}@(ybl|ibl|axl|ok(axis|hdfcbank|sbi|icici)|paytm|pt(sbi|yes|axis|hdfc)|upi|apl|yapl|wa(icici|axis|hdfcbank|sbi)|freecharge|jupiteraxis|fam)(?!\.?\w)/i;
 const OTP_WARNING = /\b(never|do not|don't)\s+(share|give|tell|disclose|reveal)\b/i;
 
-/** Joins the signs the model found with a direct search for UPI IDs, one per kind. */
+/** Joins the signs the model found with our own search, one per kind. A paper can talk a model out of a warning, but not this. */
 export function scamSigns(found: { kind: ScamKind; quote: string; line: number }[], lines: string[]): Explanation["scam"] {
   const signs = new Map<ScamKind, string>();
   for (const { kind, quote, line } of found) {
@@ -167,5 +169,6 @@ export function scamSigns(found: { kind: ScamKind; quote: string; line: number }
   }
   const upi = lines.find((line) => PERSONAL_UPI.test(line));
   if (upi && !signs.has("upi")) signs.set("upi", upi);
+  for (const { kind, source } of findTricks(lines)) if (!signs.has(kind)) signs.set(kind, source);
   return [...signs].map(([kind, source]) => ({ kind, source }));
 }

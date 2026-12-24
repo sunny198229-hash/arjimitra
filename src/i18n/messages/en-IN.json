@@ -249,6 +249,7 @@
   "switchProfile": "Switch profile",
   "pending": "pending",
   "navSaved": "Saved",
+  "scam_cutoff": "It says your supply will be cut very soon, to hurry you.",
   "tryAgain": "Try again",
   "error_mic_denied": "The microphone is blocked. Allow it in your browser settings, or type instead.",
   "error_mic_missing": "No microphone was found. You can type instead.",

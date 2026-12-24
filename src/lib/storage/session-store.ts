@@ -1,4 +1,5 @@
 import { isLanguageCode, type LanguageCode } from "../../config/languages";
+import { maskAadhaar } from "../aadhaar";
 import type { FormValues } from "../form-values";
 import type { FormDefinition } from "../forms";
 import type { Letter, Said } from "../letter";
@@ -37,6 +38,14 @@ function isWhole(entry: unknown): entry is SavedSession {
   }
 }
 
+/** The last safety net: no full Aadhaar number is ever written down, wherever it came from. */
+function masked<T>(value: T): T {
+  if (typeof value === "string") return maskAadhaar(value) as T;
+  if (Array.isArray(value)) return value.map(masked) as T;
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, masked(inner)])) as T;
+  return value;
+}
+
 /** Saves work in one box: session storage forgets it when the tab closes, local storage keeps it on this device. */
 export function createSessionStore(box: Box, owner = "guest", now: () => number = Date.now) {
   const key = `${KEY}.${owner}`;
@@ -63,8 +72,8 @@ export function createSessionStore(box: Box, owner = "guest", now: () => number 
   return {
     list,
     get: (id: string) => list().find((s) => s.id === id) ?? null,
-    save: (session: Omit<SavedSession, "updatedAt">) => write([{ ...session, updatedAt: now() }, ...list().filter((s) => s.id !== session.id)]),
-    rename: (id: string, title: string) => write(list().map((s) => (s.id === id && title.trim() ? { ...s, title: title.trim().slice(0, 80) } : s))),
+    save: (session: Omit<SavedSession, "updatedAt">) => write([{ ...session, title: masked(session.title), data: masked(session.data), updatedAt: now() }, ...list().filter((s) => s.id !== session.id)]),
+    rename: (id: string, title: string) => write(list().map((s) => (s.id === id && title.trim() ? { ...s, title: masked(title.trim()).slice(0, 80) } : s))),
     remove: (id: string) => write(list().filter((s) => s.id !== id)),
     replace: write,
     clear: () => box.removeItem(key),

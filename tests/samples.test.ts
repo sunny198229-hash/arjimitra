@@ -11,7 +11,11 @@ describe("sample notices", () => {
   });
 
   it("finds the personal UPI ID in the scam only", () => {
-    expect(scamSigns([], [...SAMPLE_NOTICES["scam-electricity"]])).toEqual([{ kind: "upi", source: expect.stringContaining("discom.urgent99@okaxis") }]);
+    expect(scamSigns([], [...SAMPLE_NOTICES["scam-electricity"]])).toEqual([
+      { kind: "upi", source: expect.stringContaining("discom.urgent99@okaxis") },
+      { kind: "otp", source: expect.stringContaining("6-digit verification OTP") },
+      { kind: "cutoff", source: expect.stringContaining("disconnected in 2 hours") },
+    ]);
     expect(scamSigns([], [...SAMPLE_NOTICES["water-bill"]])).toEqual([]);
   });
 
