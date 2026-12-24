@@ -21,7 +21,7 @@ test("the electricity form goes from empty to filled, and wrong answers are expl
   await page.getByRole("button", { name: "Single phase", exact: false }).click();
   await yes(page);
   await fill(page, "3");
-  await page.getByRole("button", { name: "Owner", exact: false }).click();
+  await page.getByRole("button", { name: "Owner", exact: true }).click();
   await yes(page);
   await expect(page.locator("[data-pending]")).toBeVisible();
   await expect(page.locator("[data-progress]")).toHaveAttribute("data-progress", "pending");

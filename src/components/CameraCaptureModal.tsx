@@ -45,7 +45,6 @@ export function CameraCaptureModal({ onPhoto, onClose }: Props) {
         if (left) return opened.getTracks().forEach((track) => track.stop());
         stream.current = opened;
         if (video.current) video.current.srcObject = opened;
-        setState("live");
         const devices = await navigator.mediaDevices.enumerateDevices();
         if (!left) setCameras(devices.filter((device) => device.kind === "videoinput").length);
       } catch {
@@ -120,7 +119,8 @@ export function CameraCaptureModal({ onPhoto, onClose }: Props) {
       ) : (
         <>
           <div className="relative overflow-hidden rounded-xl bg-ink">
-            <video ref={video} autoPlay playsInline muted className="mx-auto block h-[55dvh] w-full object-contain" />
+            {/* Only now is there a picture to take: a tap before this would do nothing. */}
+            <video ref={video} autoPlay playsInline muted onLoadedData={() => setState("live")} className="mx-auto block h-[55dvh] w-full object-contain" />
             <div aria-hidden="true" className="pointer-events-none absolute inset-4 rounded-lg border-2 border-dashed border-white/80" />
             <p className="pointer-events-none absolute inset-x-0 bottom-6 px-6 text-center text-sm font-semibold text-white [text-shadow:0_1px_3px_#000]">{t("cameraGuide")}</p>
           </div>
