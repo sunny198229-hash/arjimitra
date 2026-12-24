@@ -1,7 +1,7 @@
 // Keeps the app's own files, so that saved work opens without a connection.
 // Pages hold no personal data: papers, forms and letters live in the browser's storage.
 // Answers from /api/ are never kept.
-const CACHE = "arjimitra-3";
+const CACHE = "arjimitra-4";
 const PAGES = ["/", "/history", "/form", "/understand", "/letter", "/login"];
 const SAVED_PAGE = /^\/(form|understand|letter)\/[^/]+$/;
 
@@ -56,7 +56,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
   if (request.mode === "navigate") return event.respondWith(fromNetworkFirst(request, url.pathname));
-  if (/^\/(_next\/static|language-names|icon-)/.test(url.pathname)) return event.respondWith(fromCacheFirst(request));
+  if (/^\/(_next\/static|icon-)/.test(url.pathname)) return event.respondWith(fromCacheFirst(request));
   // Moving between screens loads only a part of the next page. Keep the whole page for later.
   if (url.searchParams.has("_rsc") && SAVED_PAGE.test(url.pathname)) event.waitUntil(caches.match(url.pathname).then((kept) => kept || keepPage(url.pathname)).catch(() => {}));
 });

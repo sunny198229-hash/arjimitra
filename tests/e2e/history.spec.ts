@@ -63,3 +63,30 @@ test("the manifest and old addresses work", async ({ page, request }) => {
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/manifest.json");
   await expect(page).toHaveURL(/\/$/);
 });
+
+test("searching never flashes anything dark on the page", async ({ page }) => {
+  await open(page, "/login");
+  await page.locator("[data-profile=ramesh]").click();
+  await expect(page).toHaveURL(/\/history$/);
+  const search = page.getByRole("searchbox");
+  /** The share of nearly black dots in the strip below the header */
+  const dark = async () => {
+    const picture = (await page.screenshot({ clip: { x: 0, y: 57, width: page.viewportSize()!.width, height: 24 } })).toString("base64");
+    return page.evaluate(async (data) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+      const canvas = new OffscreenCanvas(image.width, image.height);
+      const context = canvas.getContext("2d")!;
+      context.drawImage(image, 0, 0);
+      const dots = context.getImageData(0, 0, image.width, image.height).data;
+      let count = 0;
+      for (let i = 0; i < dots.length; i += 4) if (dots[i]! + dots[i + 1]! + dots[i + 2]! < 90) count++;
+      return count / (dots.length / 4);
+    }, picture);
+  };
+  await search.click();
+  for (const letter of ["e", "l", "x", "Backspace", "Backspace", "Backspace"]) {
+    await page.keyboard.press(letter);
+    expect(await dark(), letter).toBeLessThan(0.25);
+  }
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(253, 251, 245)");
+});

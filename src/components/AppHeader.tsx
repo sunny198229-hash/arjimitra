@@ -1,75 +1,78 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { isLanguageCode, LANGUAGES } from "@/config/languages";
+import { getLanguage, isLanguageCode, LANGUAGES, langTag } from "@/config/languages";
 import { DEMO_PROFILES } from "@/lib/demo-profiles";
 import { AppMenu } from "./AppMenu";
-import { GlobeIcon, PersonIcon } from "./icons";
+import { ArrowIcon, PersonIcon } from "./icons";
 import { useLanguage } from "./LanguageProvider";
+import { useNavHistory } from "./NavHistoryProvider";
 import { useSpeech } from "./SpeechProvider";
 import { useSaved } from "./useSaved";
 
-const ROUND = "flex size-11 shrink-0 items-center justify-center rounded-full text-xl font-bold active:bg-white/20 aria-disabled:opacity-35";
+const ARROW = "flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-white/15 active:bg-white/25 aria-disabled:cursor-not-allowed aria-disabled:opacity-35";
 
 /** The same bar on every screen: menu, back and forward, language and profile. */
 export function AppHeader() {
   const { t, language, chooseLanguage } = useLanguage();
   const speech = useSpeech();
   const { profile } = useSaved();
-  const router = useRouter();
-  const path = usePathname();
-  const can = useHistory(path);
+  const { canBack, canForward, back, forward } = useNavHistory();
   const name = profile ? DEMO_PROFILES[profile].name : t("guest");
-  const canLeave = can.back || path !== "/";
+  const arrows = [
+    { label: t("back"), on: canBack, go: back, turn: "rotate-180 rtl:rotate-0" },
+    { label: t("forward"), on: canForward, go: forward, turn: "rtl:rotate-180" },
+  ];
 
   return (
-    <header data-app-header className="no-print sticky top-0 z-30 flex h-14 items-center gap-0.5 bg-leaf px-1 text-base text-white sm:gap-2 sm:px-3">
-      <AppMenu className={ROUND} />
-      <button
-        type="button"
-        aria-label={t("back")}
-        aria-disabled={!canLeave}
-        onClick={() => {
-          speech.stop();
-          if (can.back) router.back();
-          else if (canLeave) router.push("/");
-        }}
-        className={ROUND}
-      >
-        <span aria-hidden="true" className="rtl:rotate-180">
-          ←
-        </span>
-      </button>
-      <button
-        type="button"
-        aria-label={t("forward")}
-        aria-disabled={!can.forward}
-        onClick={() => {
-          if (!can.forward) return;
-          speech.stop();
-          router.forward();
-        }}
-        className={ROUND}
-      >
-        <span aria-hidden="true" className="rtl:rotate-180">
-          →
-        </span>
-      </button>
-      <Link href="/" className="inline-flex min-h-11 shrink-0 items-center text-sm font-bold min-[360px]:text-base sm:text-lg">
+    <header data-app-header className="no-print sticky top-0 z-30 flex h-14 items-center bg-leaf pe-1 text-base text-white sm:gap-1 sm:px-3">
+      <AppMenu className="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-white/15 active:bg-white/25" />
+      <Link href="/" className="inline-flex min-h-11 shrink-0 items-center text-sm font-bold tracking-tight min-[360px]:text-base sm:text-xl">
         ArjiMitra
       </Link>
-      <div className="ms-auto flex min-w-0 items-center gap-1 sm:gap-3">
-        <label className="flex min-w-0 items-center gap-1">
-          <span className="hidden sm:block">
-            <GlobeIcon />
+      <div data-nav-arrows className="ms-1 flex shrink-0 items-center rounded-lg bg-white/10 sm:ms-2">
+        {arrows.map(({ label, on, go, turn }) => (
+          <button
+            key={label}
+            type="button"
+            aria-label={label}
+            aria-disabled={!on}
+            onClick={() => {
+              if (!on) return;
+              speech.stop();
+              go();
+            }}
+            className={ARROW}
+          >
+            <span className={turn}>
+              <ArrowIcon />
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className="ms-auto flex min-w-0 items-center gap-1 ps-1 sm:gap-3">
+        <label
+          data-language-pill
+          className="relative flex h-11 min-w-12 items-center justify-center gap-0.5 rounded-full border border-white/30 bg-white/15 px-1 text-xs font-bold hover:bg-white/25 focus-within:outline-3 focus-within:outline-marigold min-[360px]:gap-1 min-[360px]:px-2 sm:px-3 sm:text-base"
+        >
+          <span aria-hidden="true" className="hidden min-[360px]:inline">
+            🌐
           </span>
+          <span aria-hidden="true" lang={langTag(language)} className="min-w-0 truncate leading-tight">
+            {getLanguage(language).nativeName}
+            {language === "en-IN" && (
+              <span lang="hi-IN">
+                {" /"}
+                <br className="min-[480px]:hidden" /> भाषा
+              </span>
+            )}
+          </span>
+          <span aria-hidden="true">▾</span>
           <select
             aria-label={t("changeLanguage")}
             value={language}
             onChange={(event) => isLanguageCode(event.target.value) && void chooseLanguage(event.target.value)}
-            className="min-h-11 w-full max-w-28 min-w-0 rounded-lg bg-leaf text-sm font-semibold text-white sm:max-w-none sm:text-base"
+            className="absolute -inset-px h-11 w-[calc(100%+2px)] cursor-pointer appearance-none bg-white text-base text-ink opacity-0"
           >
             {LANGUAGES.map(({ code, nativeName }) => (
               <option key={code} value={code}>
@@ -90,17 +93,4 @@ export function AppHeader() {
       </div>
     </header>
   );
-}
-
-/** Whether there is a screen to go back or forward to. Browsers that cannot tell keep both buttons on. */
-function useHistory(path: string) {
-  const [can, setCan] = useState({ back: false, forward: false });
-  useEffect(() => {
-    const { navigation } = window as Window & { navigation?: EventTarget & { canGoBack: boolean; canGoForward: boolean } };
-    const read = () => setCan(navigation ? { back: navigation.canGoBack, forward: navigation.canGoForward } : { back: history.length > 1, forward: true });
-    read();
-    navigation?.addEventListener("currententrychange", read);
-    return () => navigation?.removeEventListener("currententrychange", read);
-  }, [path]);
-  return can;
 }

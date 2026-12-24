@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import { NavHistoryProvider } from "@/components/NavHistoryProvider";
 import { OfflineSupport } from "@/components/OfflineSupport";
 import { SessionProvider } from "@/components/SessionProvider";
 import "./globals.css";
@@ -14,8 +15,8 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "ArjiMitra", statusBarStyle: "default" },
 };
 
-// Pages arrive in English. For anyone who chose another language, this hides them for the moment it takes to switch.
-const BEFORE_PAINT = `try{var l=localStorage.getItem("arjimitra.language"),d=document.documentElement;if(l&&l!="en-IN"){d.dataset.loading="";if(l=="ur-IN")d.dir="rtl";setTimeout(function(){delete d.dataset.loading},4000)}}catch(e){}`;
+// Screens open at their top, not where the browser left them. Pages arrive in English. For anyone who chose another language, this hides them for the moment it takes to switch.
+const BEFORE_PAINT = `try{history.scrollRestoration="manual"}catch(e){}try{var l=localStorage.getItem("arjimitra.language"),d=document.documentElement;if(l&&l!="en-IN"){d.dataset.loading="";if(l=="ur-IN")d.dir="rtl";setTimeout(function(){delete d.dataset.loading},4000)}}catch(e){}`;
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1e2a69" };
 
@@ -28,7 +29,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <LanguageProvider>
           <SessionProvider>
-            <AppShell>{children}</AppShell>
+            <NavHistoryProvider>
+              <AppShell>{children}</AppShell>
+            </NavHistoryProvider>
           </SessionProvider>
         </LanguageProvider>
         <OfflineSupport />

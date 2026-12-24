@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ErrorMessage } from "@/components/AppScreen";
 import { FileIcon, FormIcon, PenIcon } from "@/components/icons";
-import { LanguageBar } from "@/components/LanguageBar";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ListenButton } from "@/components/ListenButton";
 import { Samples } from "@/components/Samples";
@@ -43,7 +42,7 @@ export function Home({ language }: { language: LanguageCode }) {
     setBusy(false);
   }
 
-    const choices = [
+  const choices = [
     { href: "/understand", label: t("paperTitle"), Icon: FileIcon },
     { href: "/form", label: t("formTitle"), Icon: FormIcon },
     { href: "/letter", label: t("writeLetter"), Icon: PenIcon },
@@ -54,8 +53,7 @@ export function Home({ language }: { language: LanguageCode }) {
 
   return (
     <>
-      <LanguageBar />
-      <h1 className="mt-5 text-2xl font-bold">{t("homeTitle")}</h1>
+      <h1 className="mt-4 text-2xl font-bold">{t("homeTitle")}</h1>
       <p className="mt-2 text-xl">{t("homeIntro")}</p>
       <ul className="mt-4 grid grid-cols-3 gap-2">
         {choices.map(({ href, label, Icon }) => (

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { getLanguage, isLanguageCode, langTag, LANGUAGES, SPOKEN_LANGUAGES } from "@/config/languages";
 import { fromSarvamCode, toSarvamCode } from "@/lib/language-codes";
@@ -41,7 +41,6 @@ describe("languages", () => {
       const untranslated = Object.entries(messages("en-IN")).filter(([key, text]) => translated[key] === text);
       expect(untranslated).toEqual([]);
     }
-    expect(existsSync(`public/language-names/${code}.mp3`)).toBe(getLanguage(code).nameAudio);
   });
 });
 

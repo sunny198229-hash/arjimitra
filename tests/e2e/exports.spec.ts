@@ -76,3 +76,24 @@ test("copying still works when the browser refuses the clipboard", async ({ page
   await expect(button(page, "copy")).toHaveText("✓ Copied");
   await expect(page.locator("main").getByRole("alert").filter({ hasText: /./ })).toHaveCount(0);
 });
+
+test("the message about an export never covers a button of the questions", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await profile(page, "ramesh", "/form/demo-electricity");
+  const boxes = async (names: RegExp[]) => {
+    await button(page, "copy").click();
+    const toast = page.locator("[data-toast] p");
+    await expect(toast).toBeVisible();
+    // Only what the person can see counts: the browser scrolls to the copy button first.
+    const message = (await toast.boundingBox())!;
+    const header = (await page.locator("[data-app-header]").boundingBox())!;
+    expect(message.y).toBeGreaterThan(header.y + header.height);
+    for (const name of names) {
+      const other = (await page.getByRole("button", { name }).first().boundingBox())!;
+      const apart = other.x + other.width <= message.x || message.x + message.width <= other.x || other.y + other.height <= message.y || message.y + message.height <= other.y;
+      expect(apart, String(name)).toBe(true);
+    }
+    await expect(toast).toBeHidden({ timeout: 4000 });
+  };
+  await boxes([/^Next/, /Previous$/]);
+});

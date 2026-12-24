@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-function Icon({ children, size = 24 }: { children: ReactNode; size?: number }) {
+function Icon({ children, size = 24, stroke = 2 }: { children: ReactNode; size?: number; stroke?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
       {children}
     </svg>
   );
@@ -28,10 +28,10 @@ export const SpeakerIcon = ({ size }: { size?: number }) => (
   </Icon>
 );
 
-export const GlobeIcon = ({ size }: { size?: number }) => (
-  <Icon size={size}>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
+/** Points to the right */
+export const ArrowIcon = () => (
+  <Icon size={20} stroke={2.75}>
+    <path d="M4 12h16M13 5l7 7-7 7" />
   </Icon>
 );
 

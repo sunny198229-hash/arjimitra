@@ -7,7 +7,7 @@ test("a brand-new visitor lands on Home with everything in reach", async ({ page
   await expect(page.locator("body")).not.toContainText("2G");
   for (const name of ["Menu", "Back", "Forward"]) await expect(page.locator("[data-app-header]").getByRole("button", { name })).toBeVisible();
   await expect(page.locator("[data-profile-pill]")).toBeVisible();
-  await page.locator("[data-language-bar]").getByRole("button", { name: "Hinglish" }).first().click();
+  await page.locator("header select").selectOption("hinglish");
   await expect(page.locator("main h1")).toHaveText("Aapko kis kaam mein madad chahiye?");
   await fits(page);
 });

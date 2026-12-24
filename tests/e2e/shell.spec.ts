@@ -10,14 +10,17 @@ test("the first visit opens Home at once, and asks for consent only when the voi
   await expect(page.locator("[data-profile-pill]")).toHaveAttribute("aria-label", /Guest/);
   await fits(page);
 
-  await page.locator("[data-language-bar]").getByRole("button", { name: "Hinglish" }).click();
+  // One place to change the language, readable by someone who knows no English.
+  await expect(page.locator("main").getByRole("button", { name: "मराठी" })).toHaveCount(0);
+  await expect(page.locator("[data-language-pill]")).toContainText(/English \/\s*भाषा/);
+  await page.locator("header select").selectOption("hinglish");
+  await expect(page.locator("[data-language-pill]")).toContainText("Hinglish");
+  await expect(page.locator("header select option")).toHaveCount(14);
   await expect(page.locator("main h1")).toHaveText("Aapko kis kaam mein madad chahiye?");
   await page.reload();
   await expect(page.locator("header select")).toHaveValue("hinglish");
-  await page.getByRole("button", { name: /Aur bhashayein/ }).click();
-  await expect(page.locator("[data-language-bar] li")).toHaveCount(14);
   await fits(page);
-  await page.locator("[data-language-bar] li").getByRole("button", { name: "English", exact: true }).click();
+  await page.locator("header select").selectOption("en-IN");
 
   // Saying no sends nothing and shows no error. Saying yes is remembered.
   await say(page, "I want to fill a form");
@@ -64,11 +67,86 @@ test("every screen has the same header, and Back and Forward work", async ({ pag
   await expect(page).toHaveURL(/\/login$/);
 });
 
-test("Back leads home when someone arrives on a deep link", async ({ page }) => {
-  await open(page, "/letter");
-  await page.getByRole("button", { name: "Back", exact: true }).click();
+test("from a deep link, Back leads home and Forward returns", async ({ page }) => {
+  await open(page, "/login");
+  await page.locator("[data-profile=ramesh]").click();
+  await expect(page).toHaveURL(/\/history$/);
+  await page.locator("header select").selectOption("en-IN");
+  await page.evaluate(() => sessionStorage.removeItem("arjimitra.nav"));
+  await page.goto("/form/demo-electricity");
+  const back = page.getByRole("button", { name: "Back", exact: true });
+  const forward = page.getByRole("button", { name: "Forward", exact: true });
+  for (let round = 0; round < 2; round++) {
+    await expect(page.locator("[data-paper], [data-progress]").first()).toBeVisible();
+    await expect(forward).toHaveAttribute("aria-disabled", "true");
+    await back.click();
+    await expect(page).toHaveURL(/3100\/$/);
+    await expect(back).toHaveAttribute("aria-disabled", "true");
+    await expect(forward).toHaveAttribute("aria-disabled", "false");
+    await forward.click();
+    await expect(page).toHaveURL(/\/form\/demo-electricity$/);
+  }
+  for (const button of [back, forward]) expect((await button.boundingBox())!.width).toBeGreaterThanOrEqual(36);
+});
+
+test("Back and Forward follow the browser's own buttons, a reload and a repeated screen", async ({ page }) => {
+  await open(page, "/");
+  const forward = page.getByRole("button", { name: "Forward", exact: true });
+  const back = page.getByRole("button", { name: "Back", exact: true });
+  await page.locator("main").getByRole("link", { name: "Fill a form" }).click();
+  await expect(page).toHaveURL(/\/form$/);
+  await page.locator("[data-app-header]").getByRole("link", { name: "ArjiMitra" }).click();
   await expect(page).toHaveURL(/3100\/$/);
-  await expect(page.locator("main h1")).toBeVisible();
+  await expect(forward).toHaveAttribute("aria-disabled", "true");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/form$/);
+  await expect(forward).toHaveAttribute("aria-disabled", "false");
+  await page.reload();
+  await expect(forward).toHaveAttribute("aria-disabled", "false");
+  await back.click();
+  await expect(page).toHaveURL(/3100\/$/);
+  await expect(back).toHaveAttribute("aria-disabled", "true");
+  await forward.click();
+  await expect(page).toHaveURL(/\/form$/);
+  await forward.click();
+  await expect(page).toHaveURL(/3100\/$/);
+  await expect(forward).toHaveAttribute("aria-disabled", "true");
+});
+
+test("the menu opened far down a long page is whole, see-through behind, and leaves the next page clean", async ({ page }) => {
+  await open(page, "/login");
+  await page.locator("[data-profile=sunita]").click();
+  await expect(page).toHaveURL(/\/history$/);
+  await page.locator("header select").selectOption("en-IN");
+  await page.goto("/letter/demo-letter");
+  await expect(page.locator("[data-export=pdf]")).toBeVisible();
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight * 0.85));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const menu = page.getByRole("dialog", { name: "Open menu" });
+  await menu.evaluate((node) => Promise.all(node.getAnimations().map((animation) => animation.finished)));
+  const view = page.viewportSize()!;
+  const box = (await menu.boundingBox())!;
+  expect({ x: box.x, y: box.y, height: box.height }).toEqual({ x: 0, y: 0, height: view.height });
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector("[data-backdrop]")!).backgroundColor)).toMatch(/0\.4\)$/);
+  await menu.getByRole("link", { name: "Understand a paper" }).click();
+  await expect(page).toHaveURL(/\/understand$/);
+  await expect(menu).toBeHidden();
+  await expect(page.locator("main h1")).toBeInViewport();
+  expect(await page.evaluate(() => [scrollY, document.body.style.overflow, document.querySelector("[data-app]")!.hasAttribute("inert")])).toEqual([0, "", false]);
+});
+
+test("every screen starts at its top, below the header, even after a reload", async ({ page }) => {
+  await open(page, "/");
+  for (const path of ["/", "/understand", "/form", "/letter", "/history", "/login"]) {
+    await page.goto(path);
+    await page.evaluate(() => scrollTo(0, 9999));
+    await page.reload();
+    const title = page.locator("main h1");
+    await expect(title).toBeVisible();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    expect((await title.boundingBox())!.y).toBeGreaterThanOrEqual(56);
+  }
 });
 
 test("the menu shows where you are, what is saved, and closes in every way", async ({ page }) => {

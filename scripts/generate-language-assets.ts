@@ -1,16 +1,15 @@
 /**
- * Creates the interface text and spoken language names for every language in languages.ts.
+ * Creates the interface text for every language in languages.ts.
  * Only missing text is translated, so human corrections are kept.
  *
  *   node --env-file=.env scripts/generate-language-assets.ts
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { SarvamAIClient } from "sarvamai";
 import { LANGUAGES, type Language } from "../src/config/languages.ts";
 
 const client = new SarvamAIClient({ apiSubscriptionKey: process.env.SARVAM_API_KEY!, timeoutInSeconds: 60 });
 const messagesDir = new URL("../src/i18n/messages/", import.meta.url);
-const namesDir = new URL("../public/language-names/", import.meta.url);
 const reviewFile = new URL("../src/i18n/needs-review.json", import.meta.url);
 
 type Messages = Record<string, string>;
@@ -109,26 +108,11 @@ async function buildMessages(language: Language) {
   console.log(`${language.code}: ${missing.length} translated`);
 }
 
-async function buildName(language: Language) {
-  const file = new URL(`${language.code}.mp3`, namesDir);
-  if (!language.voice || existsSync(file)) return;
-  const { audios } = await client.textToSpeech.convert({
-    text: language.nativeName,
-    model: "bulbul:v4-flash",
-    language_code: language.code as "hi-IN",
-    speaker: language.voice as "shubh",
-    output_audio_codec: "mp3",
-  });
-  writeFileSync(file, Buffer.from(audios[0]!, "base64"));
-  console.log(`${language.code}: name spoken`);
-}
-
-mkdirSync(namesDir, { recursive: true });
 const results: PromiseSettledResult<void>[] = [];
-const waiting = [...(LANGUAGES as readonly Language[])];
+const waiting = (LANGUAGES as readonly Language[]).filter((l) => l.code !== "en-IN");
 while (waiting.length > 0) {
   const group = waiting.splice(0, 4);
-  results.push(...(await Promise.allSettled(group.flatMap((l) => (l.code === "en-IN" ? [buildName(l)] : [buildMessages(l), buildName(l)])))));
+  results.push(...(await Promise.allSettled(group.map(buildMessages))));
 }
 writeJson(reviewFile, needsReview);
 for (const r of results) {

@@ -13,7 +13,14 @@
   --color-alert: #9c2b1c;
 }
 
+/* The page behind the page: without a colour here, some phones show black while a list gets shorter. */
+html {
+  background: var(--color-counter);
+  color-scheme: light;
+}
+
 body {
+  min-height: 100dvh;
   background: var(--color-counter);
   color: var(--color-ink);
   font-size: 1.125rem;
@@ -65,11 +72,11 @@ body {
   visibility: hidden;
 }
 
-.menu-panel[open] {
+.menu-panel {
   animation: menu-in 200ms ease-out;
 }
 
-[dir="rtl"] .menu-panel[open] {
+[dir="rtl"] .menu-panel {
   animation-name: menu-in-rtl;
 }
 
@@ -126,7 +133,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .menu-panel[open],
+  .menu-panel,
   .field-flash,
   .ink-settle {
     animation: none;
