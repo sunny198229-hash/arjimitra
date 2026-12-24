@@ -2,6 +2,7 @@ import type { LanguageCode } from "../../config/languages";
 
 /** How each language says "or" and "rupees", for signs a voice would read wrongly. */
 const WORDS: Record<LanguageCode, { or: string; rupees: string }> = {
+  hinglish: { or: "ya", rupees: "rupaye" },
   "hi-IN": { or: "या", rupees: "रुपये" },
   "bn-IN": { or: "বা", rupees: "টাকা" },
   "mr-IN": { or: "किंवा", rupees: "रुपये" },
@@ -21,6 +22,7 @@ const WORDS: Record<LanguageCode, { or: string; rupees: string }> = {
 export function sanitizeForTTS(text: string, language: LanguageCode): string {
   const { or, rupees } = WORDS[language];
   return text
+    .replace(/^\s*[?•\-–—*]+\s*/gm, "")
     .replace(/https?:\/\/\S+|\bwww\.\S+/gi, "")
     .replace(/[*_#`~]+/g, "")
     .replace(/[[\]]/g, "")
@@ -32,7 +34,16 @@ export function sanitizeForTTS(text: string, language: LanguageCode): string {
     .replace(/\bPIN code\b/gi, "pin code")
     .replace(/\bDOB\b/g, "date of birth")
     .replace(/\bRTI\b/g, "R T I")
-    .replace(/[^\S\n]{2,}/g, " ")
-    .replace(/[^\S\n]+([.,?!।])/g, "$1")
+    // Every pause below is one the voice would stretch into a breath. A time such as 10:00 stays.
+    .replace(/(?<!\p{Nd})\s*:|:(?!\p{Nd})/gu, ",")
+    .replace(/\s*[—–•;]+\s*|\s+-+\s+/g, ", ")
+    .replace(/…|\.{2,}/g, ".")
+    .replace(/\s*\n+\s*/g, ". ")
+    .replace(/\s+/g, " ")
+    .replace(/\s+([.,?!।۔؟])/g, "$1")
+    .replace(/,+(?=[.?!।۔؟])/g, "")
+    .replace(/([.,?!।۔؟])(?:\s*[.,।])+/g, "$1")
+    .replace(/([?!])\1+/g, "$1")
+    .replace(/^[\s.,?!।۔؟]+/, "")
     .trim();
 }

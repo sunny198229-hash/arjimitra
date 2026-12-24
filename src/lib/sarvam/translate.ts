@@ -5,19 +5,24 @@ import { toSarvamCode } from "../language-codes";
 import { keepNumberOrder, splitText, withoutOrderMarks } from "../split-text";
 import { callSarvam, sarvam } from "./call";
 
-const MAX_CHARS = 2000;
+/** Sarvam-Translate writes formal text in every language. Only Mayura writes everyday Hindi in English letters. */
+function modelFor(from: LanguageCode, to: LanguageCode) {
+  if (to === "hinglish") return { model: "mayura:v1", mode: "code-mixed", output_script: "roman", maxChars: 1000 } as const;
+  if (from === "hinglish") return { model: "mayura:v1", mode: "formal", output_script: undefined, maxChars: 1000 } as const;
+  return { model: "sarvam-translate:v1", mode: "formal", output_script: undefined, maxChars: 2000 } as const;
+}
 
-/** Formal translation with Sarvam-Translate. Covers every language in the app. */
+/** Formal translation with Sarvam-Translate. Hinglish comes out as people type it. */
 export async function translateFormal(text: string, from: LanguageCode, to: LanguageCode, speaker: "Male" | "Female" = "Male"): Promise<string> {
   if (from === to) return text;
+  const { maxChars, ...model } = modelFor(from, to);
   const parts = await Promise.all(
-    splitText(withoutOrderMarks(text), MAX_CHARS).map((input) =>
+    splitText(withoutOrderMarks(text), maxChars).map((input) =>
       callSarvam("translate", 25, (options) =>
         sarvam().text.translate(
           {
             input,
-            model: "sarvam-translate:v1",
-            mode: "formal",
+            ...model,
             // Without this, Hindi and Urdu speak to everyone as a woman. This gives the general form.
             speaker_gender: speaker,
             source_language_code: toSarvamCode(from, "translate") as SarvamAI.TranslateSourceLanguage,
@@ -46,7 +51,7 @@ async function translateLines(lines: string[], from: LanguageCode, to: LanguageC
   if (lines.length === 0) return [];
   const joined = lines.join("\n");
   if (lines.length === 1) return [(await translateFormal(joined, from, to, speaker)).replace(/\s+/g, " ").trim()];
-  if (joined.length <= MAX_CHARS) {
+  if (joined.length <= modelFor(from, to).maxChars) {
     const done = splitLines(await translateFormal(joined, from, to, speaker));
     if (done.length === lines.length) return done;
   }

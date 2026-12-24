@@ -44,7 +44,7 @@ export async function replyTo(text: string, code: LanguageCode): Promise<string>
   const language = getLanguage(code);
   // Assamese and Urdu: translate in, answer in English, translate back.
   const input = language.chat ? text : await translateFormal(text, code, "en-IN");
-  const answerIn = language.chat ? `${language.name}, in its own script` : "English";
+  const answerIn = code === "hinglish" ? "Hinglish: everyday spoken Hindi with common English words, written only in English letters" : language.chat ? `${language.name}, in its own script` : "English";
   const { reply } = await chatStructured("reply", Reply, [
     {
       role: "system",

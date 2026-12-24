@@ -11,8 +11,9 @@ export type SarvamService =
   | "document-ai"
   | (typeof OR_IN_SERVICES)[number];
 
-/** Our code -> the code this Sarvam service accepts. */
+/** Our code -> the code this Sarvam service accepts. Hinglish is Hindi, written in another script. */
 export function toSarvamCode(code: LanguageCode, service: SarvamService): string {
+  if (code === "hinglish") return "hi-IN";
   if (code === "od-IN" && (OR_IN_SERVICES as readonly string[]).includes(service)) return "or-IN";
   return code;
 }

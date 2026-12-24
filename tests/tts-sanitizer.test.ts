@@ -6,7 +6,7 @@ describe("sanitizeForTTS", () => {
     ["en-IN", "Father's / Husband's name", "Father's or Husband's name"],
     ["hi-IN", "पति/पत्नी का नाम", "पति या पत्नी का नाम"],
     ["mr-IN", "पती/पत्नीचे नाव", "पती किंवा पत्नीचे नाव"],
-    ["en-IN", "DOB: 01/05/2006", "date of birth: 01/05/2006"],
+    ["en-IN", "DOB: 01/05/2006", "date of birth, 01/05/2006"],
     ["en-IN", "Your PIN code", "Your pin code"],
     ["en-IN", "An RTI letter", "An R T I letter"],
     ["en-IN", "Pay ₹4,850 now", "Pay 4,850 rupees now"],
@@ -18,7 +18,7 @@ describe("sanitizeForTTS", () => {
     expect(sanitizeForTTS(text, language)).toBe(spoken);
   });
 
-  it("keeps line breaks, where the voice pauses", () => {
-    expect(sanitizeForTTS("One\nTwo", "en-IN")).toBe("One\nTwo");
+  it("turns line breaks into short stops", () => {
+    expect(sanitizeForTTS("One\nTwo", "en-IN")).toBe("One. Two");
   });
 });
