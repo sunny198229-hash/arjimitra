@@ -6,7 +6,7 @@ Non-English-speaking Indian households and first-time smartphone users struggle 
 
 ArjiMitra is a voice-first web app for paperwork. Take a photo of a paper and hear what it says in your own language. Fill in a form by answering one question at a time. Say what you want to answer, and get a proper letter for the office.
 
-It works in English, Hinglish, Hindi, Marathi, Bengali, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi, Odia, Assamese and Urdu.
+It works in English, Hinglish, Hindi, Marathi, Bengali, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi, Odia, Assamese and Urdu. People can mix English into any of them, in either script: "majha water bill jast alay" and "माझा water bill जास्त आलाय" both work.
 
 ArjiMitra is not a government service. It never sends anything for you and never asks for an OTP, PIN or password from a bank or office.
 
@@ -33,6 +33,23 @@ No login and no paper of your own are needed. **Please do not use real Aadhaar n
 | Sunita Devi (Hindi) | An explained water bill and a dispute letter in two languages |
 | Judge Fresh Sandbox (English) | Nothing, so you can start clean |
 
+**Eight files to upload**, in `demo-uploads/`
+
+To test reading a real file, use "Choose a photo or PDF". The same files can be downloaded from the bottom of the upload card in the app.
+
+| File | Where to upload it |
+| --- | --- |
+| `01_bank_savings_account_form.pdf` | Fill a form |
+| `02_electricity_new_connection_form.pdf` | Fill a form |
+| `03_post_matric_scholarship_form.pdf` | Fill a form |
+| `04_rti_application_form.pdf` | Fill a form |
+| `05_domicile_income_certificate_form.pdf` | Fill a form |
+| `06_ration_card_modification_form.jpg` | Fill a form (looks like a phone photo) |
+| `07_municipal_water_bill_notice.jpg` | Understand a paper, then write a reply |
+| `08_fake_disconnection_scam_notice.jpg` | Understand a paper: the scam warning appears |
+
+All eight are made up. `node scripts/generate-demo-uploads.ts` makes them again.
+
 ## What it does
 
 **Understand a paper**
@@ -46,7 +63,8 @@ No login and no paper of your own are needed. **Please do not use real Aadhaar n
 - Asks for one detail at a time, by voice or typing, and asks "Is this correct?" before writing it down.
 - Checks dates, PIN codes, mobile numbers and email addresses in code, not with AI.
 - Never shows a form as filled while a needed detail is missing.
-- Shows skipped details as pending, for example "8 / 9 — 1 pending", with a button to fill them.
+- At the end, counts every needed detail that is still empty, for example "8 / 9 — 1 pending", with a button that leads to the next one.
+- Refuses code and web markup in answers. Takes only the name from "majha naav Ramesh Patil aahe".
 - Reads a photo of your own blank form too. Aadhaar, account and card numbers are never asked for. They are listed for you to write by hand.
 - Gives a PDF, a text file, a WhatsApp message or a cover letter.
 
@@ -63,6 +81,7 @@ No login and no paper of your own are needed. **Please do not use real Aadhaar n
 
 - Designed for a screen 360 px wide, with large buttons. Everything works by voice and by typing.
 - The language can be changed at any moment without losing answers.
+- The person's own paper or words come first on every screen, above the samples.
 - Tested on screens from 320 px to 1440 px wide, also with Urdu, which runs from right to left.
 - Photos are made smaller on the phone before they are sent. They can be taken with the camera inside the app, on a laptop too.
 - Can be installed on the home screen. Saved work opens without a connection. Reading papers, speech and new letters need the internet.
@@ -72,7 +91,7 @@ No login and no paper of your own are needed. **Please do not use real Aadhaar n
 
 **Real:** reading papers, explanations, answers, speech, translation, letters and PDFs all run live.
 
-**Made up:** the sample papers and forms, and the demo profiles with their people, offices, numbers and saved results. The explanations and the letter inside the demo profiles were written by hand.
+**Made up:** the sample papers and forms, the files in `demo-uploads/`, and the demo profiles with their people, offices, numbers and saved results. The explanations and the letter inside the demo profiles were written by hand.
 
 **Reused:** the explanation of a sample paper is made live the first time, then reused by the same server for the same language to save cost.
 
@@ -81,7 +100,8 @@ No login and no paper of your own are needed. **Please do not use real Aadhaar n
 - Interface text was translated by machine and has not been checked by native speakers. `src/i18n/needs-review.json` lists it.
 - Names can be spelled wrongly in translation.
 - The scam search in our own code knows English, Hindi and Marathi. In other languages, warnings about OTPs and arrest depend on the AI. A paper without a warning can still be a scam.
-- Reading a photo of your own form has been tested with made-up answers, not yet with many real forms.
+- Reading your own form is tested automatically with the files above and prepared answers from the AI. It has not been tried with many real forms.
+- Mixed languages are tested the same way. How well the AI follows a mix differs from language to language.
 
 ## How it keeps answers honest
 
@@ -98,6 +118,8 @@ No login and no paper of your own are needed. **Please do not use real Aadhaar n
 - Numbers that look like Aadhaar numbers are masked, except the last four digits, before anything is saved.
 - Saved work stays in the browser. There is no database and there are no accounts. The demo profiles are made-up examples, not logins.
 - The Sarvam key is used only on the server. Logs hold no document text and nothing the person said.
+
+The app explains all this in plain words on its own [privacy](https://arjimitra.vercel.app/privacy) and [terms](https://arjimitra.vercel.app/terms) pages.
 
 ## Technology
 
