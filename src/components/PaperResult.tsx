@@ -7,6 +7,7 @@ import { askAboutPaper, toErrorCode, type ExplainedPaper } from "@/lib/browser-a
 import type { ErrorCode } from "@/lib/errors";
 import type { Fact, PaperAnswer } from "@/lib/paper";
 import { splitSentences } from "@/lib/split-text";
+import { savedWork } from "@/lib/storage/browser-store";
 import { ErrorMessage } from "./AppScreen";
 import { PenIcon } from "./icons";
 import { useLanguage, type MessageKey } from "./LanguageProvider";
@@ -70,7 +71,12 @@ export function PaperResult({ paper, written, language, onAnother, onExplainAgai
     try {
       const history = turns.slice(-3).map(({ question, answer }) => ({ question, answer }));
       const answer = await askAboutPaper(lines, question, history, language);
-      session.update({ paper: { result: paper, language: written, turns: [...turns, { question, ...answer }] } });
+      const next = [...turns, { question, ...answer }];
+      if (session.paper) {
+        const { id, source } = session.paper;
+        session.update({ paper: { ...session.paper, turns: next } });
+        savedWork().save({ id, title: savedWork().get(id)?.title ?? t("yourPaper"), language: written, data: { mode: "paper", source, ...paper, turns: next } });
+      }
       speech.announce(answerText(answer));
     } catch (cause) {
       setError(toErrorCode(cause));

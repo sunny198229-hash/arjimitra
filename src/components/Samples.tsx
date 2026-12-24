@@ -7,7 +7,6 @@ import type { SampleNotice } from "@/lib/samples";
 import { newForm } from "@/lib/storage/browser-store";
 import { FileIcon, FormIcon } from "./icons";
 import { useLanguage, type MessageKey } from "./LanguageProvider";
-import { useSession } from "./SessionProvider";
 
 export const NOTICE_TEXT: Record<SampleNotice, { title: MessageKey; note: MessageKey }> = {
   "scam-electricity": { title: "sampleScam", note: "sampleScamNote" },
@@ -19,7 +18,6 @@ export const NOTICE_TEXT: Record<SampleNotice, { title: MessageKey; note: Messag
 export function Samples() {
   const { t, language } = useLanguage();
   const router = useRouter();
-  const { update } = useSession();
   return (
     <section className="mt-10 border-t-2 border-line pt-6">
       <h2 className="text-2xl font-bold">{t("trySample")}</h2>
@@ -44,7 +42,7 @@ export function Samples() {
       <ul className="mt-3 space-y-3">
         {Object.entries(NOTICE_TEXT).map(([id, { title, note }]) => (
           <li key={id}>
-            <Link href={`/understand?sample=${id}`} onClick={() => update({ paper: null })} className="flex min-h-16 items-center gap-3 rounded-xl border border-line bg-white p-4 shadow-xs hover:border-leaf active:bg-counter">
+            <Link href={`/understand?sample=${id}`} className="flex min-h-16 items-center gap-3 rounded-xl border border-line bg-white p-4 shadow-xs hover:border-leaf active:bg-counter">
               <span className="text-leaf">
                 <FileIcon size={28} />
               </span>

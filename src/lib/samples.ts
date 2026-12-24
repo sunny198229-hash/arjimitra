@@ -46,6 +46,13 @@ export const SAMPLE_NOTICES = {
   ],
 } as const satisfies Record<string, readonly string[]>;
 
+/** The name of each sample in the saved work */
+export const SAMPLE_TITLES: Record<SampleNotice, string> = {
+  "scam-electricity": "Electricity Disconnection Notice",
+  "water-bill": "Water Bill and Notice of High Consumption",
+  "bank-kyc": "Bank Re-KYC Letter",
+};
+
 export type SampleNotice = keyof typeof SAMPLE_NOTICES;
 export const SAMPLE_NOTICE_IDS = Object.keys(SAMPLE_NOTICES) as [SampleNotice, ...SampleNotice[]];
 

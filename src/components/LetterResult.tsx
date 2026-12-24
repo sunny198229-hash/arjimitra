@@ -14,6 +14,8 @@ import { VoiceInput } from "./VoiceInput";
 
 type Props = {
   facts: LetterFacts;
+  /** The language the person's own copy was written in */
+  ownLanguage: LanguageCode;
   written: WrittenLetter;
   officeLanguage: LanguageCode;
   onChange: (written: WrittenLetter, said: Said[], officeLanguage: LanguageCode) => void;
@@ -23,7 +25,7 @@ type Props = {
 const ACTION =
   "flex min-h-16 w-full items-center justify-center gap-3 rounded-xl border-2 border-leaf bg-white px-4 text-lg font-bold text-leaf active:bg-counter disabled:border-line disabled:text-muted";
 
-export function LetterResult({ facts, written, officeLanguage, onChange, onAnother }: Props) {
+export function LetterResult({ facts, ownLanguage, written, officeLanguage, onChange, onAnother }: Props) {
   const { t } = useLanguage();
   const speech = useSpeech();
   const { language, said } = facts;
@@ -53,6 +55,7 @@ export function LetterResult({ facts, written, officeLanguage, onChange, onAnoth
     setBusy(true);
     try {
       onChange(await writeLetter({ ...facts, said: nextSaid }, nextOffice, written.letter, rewrite), nextSaid, nextOffice);
+      setOwnWritten(language);
       if (rewrite) window.scrollTo(0, 0);
     } catch (cause) {
       setError(toErrorCode(cause));
@@ -86,14 +89,20 @@ export function LetterResult({ facts, written, officeLanguage, onChange, onAnoth
     setMakingPdf(false);
   }
 
-  const sameLanguage = officeLanguage === language;
+  const [ownWritten, setOwnWritten] = useState(ownLanguage);
+  const sameLanguage = officeLanguage === ownWritten;
   return (
     <>
       <h1 className="mt-4 text-2xl font-bold">{t(sameLanguage ? "yourLetter" : "letterMeaning")}</h1>
       <div className="my-4">
         <ListenButton text={spoken} />
       </div>
-      <LetterView letter={own} language={language} />
+      <LetterView letter={own} language={ownWritten} />
+      {ownWritten !== language && (
+        <button type="button" disabled={busy} onClick={() => void change(said, officeLanguage, false)} className={`mt-3 ${ACTION}`}>
+          {t("explainHere")}
+        </button>
+      )}
       {blanks.length > 0 && (
         <section className="mt-4 rounded-xl border-2 border-marigold bg-white p-4">
           <p className="text-xl font-semibold">{t("letterBlanks")}</p>

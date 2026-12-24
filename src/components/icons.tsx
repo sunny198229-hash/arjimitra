@@ -54,6 +54,19 @@ export const FormIcon = ({ size }: { size?: number }) => (
   </Icon>
 );
 
+export const HomeIcon = ({ size }: { size?: number }) => (
+  <Icon size={size}>
+    <path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z" />
+  </Icon>
+);
+
+export const ClockIcon = ({ size }: { size?: number }) => (
+  <Icon size={size}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5.5l3.5 2" />
+  </Icon>
+);
+
 export const CheckIcon = ({ size }: { size?: number }) => (
   <Icon size={size}>
     <path d="M5 12.5l4.5 4.5L19 7.5" />

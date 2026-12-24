@@ -3,8 +3,9 @@ import type { FormValues } from "../form-values";
 import type { FormDefinition } from "../forms";
 import type { Letter, Said } from "../letter";
 import type { Explanation, PaperAnswer } from "../paper";
+import type { SampleNotice } from "../samples";
 
-export type PaperData = { mode: "paper"; explanation: Explanation; lines: string[]; partial: boolean; turns: (PaperAnswer & { question: string })[] };
+export type PaperData = { mode: "paper"; /** Where it came from, to explain it again in another language */ source?: { jobId: string } | { sample: SampleNotice }; explanation: Explanation; lines: string[]; partial: boolean; turns: (PaperAnswer & { question: string })[] };
 export type FormData = { mode: "form"; form: FormDefinition; sample: string | null; values: FormValues; visited: string[]; step: number };
 export type LetterData = { mode: "letter"; paper: string[]; said: Said[]; officeLanguage: LanguageCode; written: { letter: Letter; office: Letter; own: Letter } };
 export type SavedData = PaperData | FormData | LetterData;
@@ -46,6 +47,7 @@ export function createSessionStore(box: Box, owner = "guest", now: () => number 
     save: (session: Omit<SavedSession, "updatedAt">) => write([{ ...session, updatedAt: now() }, ...list().filter((s) => s.id !== session.id)]),
     rename: (id: string, title: string) => write(list().map((s) => (s.id === id && title.trim() ? { ...s, title: title.trim().slice(0, 80) } : s))),
     remove: (id: string) => write(list().filter((s) => s.id !== id)),
+    replace: write,
     clear: () => box.removeItem(key),
     /** Fills an empty box, for the demo profiles. */
     seed: (sessions: SavedSession[]) => (box.getItem(key) === null ? write(sessions) : true),

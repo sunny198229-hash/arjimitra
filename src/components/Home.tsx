@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ErrorMessage } from "@/components/AppScreen";
-import { FileIcon, FormIcon, PenIcon } from "@/components/icons";
+import { BottomNav } from "@/components/BottomNav";
+import { ClockIcon, FileIcon, FormIcon, PenIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ListenButton } from "@/components/ListenButton";
 import { Samples } from "@/components/Samples";
@@ -84,6 +85,16 @@ export function Home({ language }: { language: LanguageCode }) {
         ))}
       </ul>
       <Samples />
+      <div className="mt-8 grid grid-cols-2 gap-3 pb-20 md:pb-0">
+        <Link href="/history" className="flex min-h-14 items-center justify-center gap-2 rounded-xl border-2 border-leaf bg-white px-2 text-center font-bold text-leaf">
+          <ClockIcon />
+          {t("history")}
+        </Link>
+        <Link href="/login" className="flex min-h-14 items-center justify-center rounded-xl border-2 border-leaf bg-white px-2 text-center font-bold text-leaf">
+          {t("profiles")}
+        </Link>
+      </div>
+      <BottomNav />
     </>
   );
 }
