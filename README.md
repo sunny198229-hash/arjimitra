@@ -1,78 +1,97 @@
-People in India who are not comfortable reading or writing official language struggle with notices, bills and applications, which costs them missed deadlines, late fees and trips to someone who will read or write for them.
+Non-English-speaking Indian households and first-time smartphone users struggle to read English official notices, spot scam demands, fill paper forms, and write formal replies—which costs them tout fees, missed deadlines, rejected applications, and scam losses.
 
 # ArjiMitra
 
-ArjiMitra is a voice-first web app for paperwork. Take a photo of a paper and hear what it says in your own language. Then say what you want to answer, and get a proper letter for the office.
+ArjiMitra is a voice-first web app for paperwork. Take a photo of a paper and hear what it says in your own language. Fill in a form by answering one question at a time. Say what you want to answer, and get a proper letter for the office.
 
-It works in 13 languages: Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi, Odia, Assamese, Urdu and English. Mixed speech such as Hinglish and Tanglish works too.
+It works in 13 languages: Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi, Odia, Assamese, Urdu and English. Mixed speech such as Hinglish works too.
 
-ArjiMitra is not a government service. It never sends a letter for you and never asks for an OTP, PIN or password.
+ArjiMitra is not a government service. It never sends anything for you and never asks for an OTP, PIN or password from a bank or office.
+
+## Try it in two minutes
+
+No login and no paper of your own are needed. **Please do not use real Aadhaar numbers, bank details or OTPs.**
+
+**Six samples on the home screen**
+
+| Sample | What to look for |
+| --- | --- |
+| Open a savings account (form, 10 details) | Give a wrong PIN code, or skip a detail |
+| Apply for a scholarship (form, 10 details) | Answers land on the paper form as you confirm them |
+| New electricity connection (form, 9 details) | Download the PDF, or write a cover letter |
+| Fake electricity notice | The scam warning quotes the exact lines, and no reply is offered |
+| Water bill that is too high | Ask a question, then write a dispute letter |
+| Bank letter about KYC | A normal letter: no false scam warning |
+
+**Three demo profiles**, under "Demo profiles" or at `/login`
+
+| Profile | What is in it |
+| --- | --- |
+| Ramesh Patil (Marathi) | A filled electricity form, a bank form stopped at 5 of 10, and a flagged scam notice |
+| Sunita Devi (Hindi) | An explained water bill and a dispute letter in two languages |
+| Judge Fresh Sandbox (English) | Nothing, so you can start clean |
 
 ## What it does
 
 **Understand a paper**
-- Reads a photo or PDF and explains it: who sent it, what they want, the last date and the amount.
-- Shows the line in the paper that each date and amount came from. If the paper does not say, the app says so.
-- Answers follow-up questions about the paper.
-- Warns about signs of a scam, such as a request for an OTP or payment to a personal UPI ID.
+- Explains a photo or PDF: who sent it, what they want, the last date and the amount.
+- Shows the line each date and amount came from. If the paper does not say, the app says so.
+- Answers questions about the paper, and warns about signs of a scam.
+
+**Fill in a form**
+- Asks for one detail at a time, by voice or typing, and asks "Is this correct?" before writing it down.
+- Checks dates, PIN codes, mobile numbers and email addresses in code, not with AI.
+- Never shows a form as filled while a needed detail is missing.
+- Reads a photo of your own blank form too. Aadhaar, account and card numbers are never asked for. They are listed for you to write by hand.
+- Gives a PDF, a text file, a WhatsApp message or a cover letter.
 
 **Write a letter**
 - Writes complaints, requests, replies to notices, leave letters, bank letters and RTI applications.
-- Asks only for missing facts, one at a time and never more than five.
-- Shows a blank such as `[Receipt number]` for anything it does not know.
+- Asks only for missing facts, never more than five. Anything it does not know stays a blank such as `[Receipt number]`.
 - Gives the letter in the office's language, with a version in yours.
-- Changes the letter when you say what to change. You can download a PDF, copy it or share it on WhatsApp.
 
-## Try it
-
-1. Open the app and choose मराठी.
-2. Tap **कागदपत्र समजून घ्या** and choose `samples/electricity-notice.png`.
-3. Say or type `मी bill आधीच भरलं आहे`, then tap **पत्र लिहा**.
-4. Answer the two questions with any made-up date and receipt number.
-
-`samples/scam-letter-hindi.png` shows the scam warning.
-
-**Please do not use real Aadhaar numbers, bank details or OTPs.**
+**Saved work**
+- Papers, forms and letters can be resumed, renamed and deleted.
+- Without an account, work is forgotten when the tab closes, unless you choose to keep it on the device.
 
 ## Built for low-cost phones and slow connections
 
-- Everything can be done by voice, and everything also works by typing.
-- Large buttons and text, designed for a screen 360 px wide.
-- Photos are made smaller on the phone before they are sent. Blurred or dark photos get a warning first.
-- If something fails, you can try again without saying everything again.
-- Assamese and Urdu have no app voice yet. The text is shown large, and the app asks which other language to speak. It never switches by itself.
-
-The app needs an internet connection.
+- Designed for a screen 360 px wide, with large buttons. Everything works by voice and by typing.
+- The language can be changed at any moment without losing answers.
+- The **2G** button stops automatic speech and makes photos smaller (at most 1024 px, aiming for under 280 KB).
+- Can be installed on the home screen. Saved work opens without a connection. Reading papers, speech and new letters need the internet.
+- Assamese and Urdu have no app voice yet. The text is shown, and tapping Listen asks which other language to speak.
 
 ## What is real and what is not
 
-**Real:** reading papers, explanations, speech, translation, letters and PDFs all run live. No answers are stored or faked in advance.
+**Real:** reading papers, explanations, answers, speech, translation, letters and PDFs all run live.
 
-**Made up:** the papers in `samples/`, with their names, offices and numbers.
+**Made up:** the sample papers and forms, and the demo profiles with their people, offices, numbers and saved results. The explanations and the letter inside the demo profiles were written by hand.
 
-**Not built yet:** filling in forms, recording notes, login and saved papers.
+**Reused:** the explanation of a sample paper is made live the first time, then reused by the same server for the same language to save cost.
 
 **Known limits**
-- AI can make mistakes. Check every name, date and number before you use a letter.
+- AI can make mistakes. Check every name, date and number before you use anything.
+- Interface text was translated by machine and has not been checked by native speakers. `src/i18n/needs-review.json` lists it.
 - Names can be spelled wrongly in translation.
-- The interface text was translated by machine. `src/i18n/needs-review.json` lists what a native speaker still has to check.
-- Hindi and Urdu letters use the male verb form unless the name has a title such as Smt.
+- Accounts have been tested with a stand-in, not yet with a live Supabase project.
+- Reading a photo of your own form has been tested with made-up answers, not yet with many real forms.
 
 ## How it keeps answers honest
 
 - The code compares every date and amount in an explanation with the paper before showing it.
 - Numbers and dates in a letter must come from the paper or the person. Others become a blank.
 - Sentences that name a law are removed unless the paper or the person named one. RTI applications may name the RTI Act.
-- Translations must keep every number and blank. If a line does not, it stays in English.
+- A field from a photographed form is kept only if its label is really printed there.
 - Text inside a paper is treated as content, not as instructions to the AI.
 
-## Privacy
+## Privacy and security
 
-- ArjiMitra has no accounts and no database. A paper and its letter stay in the open page and are gone when it is closed or reloaded.
 - Voice, text and papers are sent to Sarvam AI for processing. The app says so and asks for consent first. Sarvam AI may keep papers for up to 45 days.
-- Aadhaar numbers read from a paper are masked, except the last four digits.
-- Logs hold no document text and nothing the person said.
-- The Sarvam key is used only on the server.
+- Form answers are checked and stored in the browser. They leave it when they are spoken by you or read aloud, or used for a PDF or a letter.
+- Aadhaar numbers are masked, except the last four digits.
+- Saved work stays in the browser. With an account it is also stored in Supabase, where row level security limits each person to their own rows.
+- The Sarvam key is used only on the server. Logs hold no document text and nothing the person said.
 
 ## Technology
 
@@ -85,18 +104,34 @@ The app needs an internet connection.
 | Sarvam `sarvam-translate:v1` | Translation |
 | Sarvam `bulbul:v4-flash` | Text to speech |
 | Zod | Checking the shape of every AI answer |
-| Chromium with Noto fonts | Letter PDFs in every script |
+| Chromium with Noto fonts | PDFs in every script |
+| Supabase (optional) | Accounts |
 
 ## Run it on your computer
 
-You need Node.js 26, Google Chrome (for PDFs) and a [Sarvam AI](https://www.sarvam.ai) API key.
+You need Node.js 26, Google Chrome (for PDFs and tests) and a [Sarvam AI](https://www.sarvam.ai) API key.
 
 1. Install the packages: `npm install`
 2. Copy `.env.example` to `.env` and put your key after `SARVAM_API_KEY=`.
 3. Start the app: `npm run dev`
 4. Open http://localhost:3000
 
-Checks: `npm test`, `npm run typecheck` and `npm run build`.
+**Checks**
+
+| Command | What it checks |
+| --- | --- |
+| `npm run lint`, `npm run typecheck` | The code |
+| `npm test` | The rules for forms, letters, papers, speech and saved work |
+| `npm run build`, then `npm run e2e` | The whole app in Chrome, on a phone and a desktop screen, on slow 3G and offline |
+
+No test ever calls Sarvam, so running them costs nothing.
+
+## Accounts (optional)
+
+Without this step the app shows "Local demo" on the profiles page, and everything else works.
+
+1. Create a [Supabase](https://supabase.com) project and run `supabase/schema.sql` in its SQL editor.
+2. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`, then build again.
 
 ## Put it online with Vercel
 
