@@ -48,8 +48,8 @@ export async function speak(text: string, code: LanguageCode): Promise<string[]>
             // The SDK's list of voices is behind the API's (Odia and Malayalam are missing).
             speaker: voice as SarvamAI.TextToSpeechSpeaker,
             enable_preprocessing: true,
-            // The normal pace leaves long gaps for breath in English.
-            pace: code === "en-IN" ? 1.08 : 1,
+            // The normal pace leaves long gaps for breath, most of all in English.
+            pace: code === "en-IN" ? 1.08 : 1.05,
             // Steadier than the default of 0.6, which can add sighs and pauses.
             temperature: 0.4,
             output_audio_codec: "mp3",

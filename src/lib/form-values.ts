@@ -54,11 +54,23 @@ export function cleanAnswer(field: FormField, input: string, today: Date = new D
     case "choice":
       return done(cleanChoice(field, text), "choice");
     default: {
-      const value = text.replace(/[\s।]+$/, "").replace(/(?<=\p{L}{3})\.$/u, "");
+      const value = (isPersonName(field) ? withoutNameWords(text) : text).replace(/[\s।]+$/, "").replace(/(?<=\p{L}{3})\.$/u, "");
       const safe = maskAadhaar(value);
       return { value: safe, masked: safe !== value };
     }
   }
+}
+
+const isPersonName = ({ id, label }: FormField) => /^(?:name|parent|spouse)$/.test(id) || (/\bname\b/i.test(label) && !/bank|branch|college|institute|school|office|village|company/i.test(label));
+
+const NAME_WORDS =
+  /^(?:my (?:full |good )?name is|mera (?:poora |pura )?naa?m|ma[jz]h[ae] (?:purna |poorna )?naa?v|amar (?:puro )?naa?m|en (?:peyar|per)|naa? peru|nanna hesaru|ente peru|maru naa?m|मेरा (?:पूरा )?नाम|माझे (?:पूर्ण )?नाव|माझं (?:पूर्ण )?नाव|আমার (?:পুরো )?নাম|என் பெயர்|నా పేరు|ನನ್ನ ಹೆಸರು|എന്റെ പേര്|મારું નામ|ਮੇਰਾ ਨਾਮ|ਮੇਰਾ ਨਾਂ|ମୋ ନାମ|মোৰ নাম|میرا نام)\s*[:,]?\s+/i;
+
+/** "Majha naav Ramesh Patil aahe" goes onto the form as "Ramesh Patil". */
+function withoutNameWords(text: string): string {
+  const name = text.replace(NAME_WORDS, "");
+  if (name === text) return text;
+  return name.replace(/[\s.।]+$/, "").replace(/\s+(?:hai|hain|aa?he|chhe|che|है|हैं|आहे|છે|ਹੈ|ہے)$/i, "").trim() || text;
 }
 
 const MONTHS: string[][] = [

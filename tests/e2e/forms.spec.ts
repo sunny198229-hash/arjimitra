@@ -109,3 +109,35 @@ test("a language without a voice asks for one only after a tap on Listen", async
   await expect.poll(() => calls).toEqual(["/api/speak"]);
   await expect(page.locator("[data-voice-note]").first()).toContainText("हिन्दी");
 });
+
+for (const [language, name, answer, question] of [
+  ["mr-IN", "majha naav Ramesh Patil aahe", "Ramesh Patil", "majha water bill jast alay, fee kiti aahe?"],
+  ["bn-IN", "amar naam Anita Das", "Anita Das", "amar electricity bill beshi esheche, fee koto?"],
+] as const) {
+  test(`${language} mixed with English works in a form and in questions`, async ({ page }) => {
+    const asked: Record<string, unknown>[] = [];
+    page.on("request", (request) => {
+      if (request.url().endsWith("/api/paper/ask")) asked.push(request.postDataJSON() as Record<string, unknown>);
+    });
+    const send = async (text: string) => {
+      await page.locator("#typed").fill(text);
+      await page.locator("#typed").press("Enter");
+    };
+    await open(page, "/form", language);
+    await openForm(page, "bank");
+    await send(name);
+    // Only the name goes onto the form, not the sentence around it.
+    await expect(page.locator("[data-confirm]")).toContainText(answer);
+    await expect(page.locator("[data-confirm]")).not.toContainText(name);
+    await page.locator("[data-confirm] button").first().click();
+    await expect(page.locator("[data-field=name]")).toContainText(answer);
+
+    await page.goto("/understand?sample=water-bill");
+    await page.locator("main button.bg-leaf").last().click();
+    await expect(page).toHaveURL(/\/understand\/[0-9a-f-]{36}/);
+    await send(question);
+    await expect.poll(() => asked.at(-1)).toMatchObject({ question, language });
+    await expect(page.getByText(question)).toBeVisible();
+    await fits(page);
+  });
+}

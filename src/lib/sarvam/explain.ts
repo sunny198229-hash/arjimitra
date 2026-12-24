@@ -15,8 +15,8 @@ import {
   type Fact,
   type PaperAnswer,
 } from "../paper";
-import { chatStructured } from "./chat";
-import { translateFormal, translateList } from "./translate";
+import { chatStructured, MIXED } from "./chat";
+import { translateFormal, translateList, translateSpoken } from "./translate";
 
 // The model works in English for every language. When the paper is in English it often answers in
 // English whatever we ask for, so Sarvam-Translate turns the checked result into the user's language.
@@ -164,7 +164,8 @@ export async function askPaper(lines: string[], question: string, history: Turn[
       role: "system",
       content: [
         RULES,
-        "Answer the person's question about the paper in simple English, in at most three sentences. They may ask in any Indian language or a mix.",
+        "Answer the person's question about the paper in simple English, in at most three sentences.",
+        MIXED,
         "Return JSON:",
         "- lines: the numbers of the lines that the answer comes from, at most four. Name the line that has each date and amount you mention, and no other lines.",
         "- in_paper: true if the paper itself answers the question.",
@@ -179,11 +180,13 @@ export async function askPaper(lines: string[], question: string, history: Turn[
     { role: "user", content: asked },
   ]);
   const english = withoutLineMentions(result.answer);
-  const answer = await translateFormal(english, "en-IN", code);
+  const right = (text: string) => numbersSupported(text, `${english}\n${said}`);
+  let answer = await translateSpoken(english, code);
+  if (!right(answer)) answer = await translateFormal(english, "en-IN", code);
   return {
     inPaper: result.in_paper,
     // If translation changed a number, show only the paper's own lines.
-    answer: numbersSupported(answer, `${english}\n${said}`) ? answer : "",
+    answer: right(answer) ? answer : "",
     sources: result.in_paper ? cited(result.lines) : [],
   };
 }
