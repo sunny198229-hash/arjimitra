@@ -6,11 +6,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "ArjiMitra",
-  description: "Speak in your language. Get help with papers and letters.",
+  description: "Speak in your language. Get help with papers, forms and letters.",
   icons: { icon: "/icon-192.png", apple: "/icon-192.png" },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0f5c4a" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1e2a69" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <LanguageProvider>
           <SessionProvider>
-            <main className="mx-auto min-h-dvh w-full max-w-md px-4 pt-5 pb-10">{children}</main>
+            <main className="min-h-dvh">{children}</main>
           </SessionProvider>
         </LanguageProvider>
       </body>

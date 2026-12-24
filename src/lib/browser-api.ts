@@ -1,5 +1,6 @@
 import type { LanguageCode } from "@/config/languages";
 import { AppError, isErrorCode, type ErrorCode } from "./errors";
+import type { FormDefinition } from "./forms";
 import type { Letter, LetterFact, Said } from "./letter";
 import type { Explanation, PaperAnswer } from "./paper";
 import type { SampleNotice } from "./samples";
@@ -87,8 +88,8 @@ export async function askAboutPaper(
 }
 
 /** Which part of the app the person needs, from what they said. */
-export async function chooseTask(text: string, language: LanguageCode): Promise<"paper" | "letter" | "unclear"> {
-  return (await post<{ task: "paper" | "letter" | "unclear" }>("/api/start", { text, language }, 60_000)).task;
+export async function chooseTask(text: string, language: LanguageCode): Promise<"paper" | "form" | "letter" | "unclear"> {
+  return (await post<{ task: "paper" | "form" | "letter" | "unclear" }>("/api/start", { text, language }, 60_000)).task;
 }
 
 export type LetterFacts = { paper: string[]; said: Said[]; language: LanguageCode };
@@ -106,6 +107,17 @@ export async function writeLetter(facts: LetterFacts, officeLanguage: LanguageCo
 
 export async function letterPdf(letter: Letter, language: LanguageCode): Promise<Blob> {
   return send("/api/letter/pdf", { letter, language }, 60_000, (response) => response.blob());
+}
+
+/** The details a blank form asks for, from a photo that was already read. */
+export async function readForm(jobId: string, language: LanguageCode, signal: AbortSignal): Promise<FormDefinition> {
+  return post<FormDefinition>("/api/form/read", { jobId, language }, 120_000, signal);
+}
+
+export type PrintedForm = { office: string; title: string; subtitle: string; rtl: boolean; rows: { label: string; own: string; value: string }[]; attachments: string[]; byHand: string[] };
+
+export async function formPdf(form: PrintedForm): Promise<Blob> {
+  return send("/api/form/pdf", form, 60_000, (response) => response.blob());
 }
 
 export function toErrorCode(error: unknown): ErrorCode {

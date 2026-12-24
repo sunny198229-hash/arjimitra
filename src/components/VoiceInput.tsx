@@ -11,6 +11,8 @@ import { useRecorder } from "./useRecorder";
 
 type Props = {
   language: LanguageCode;
+  /** A smaller microphone, for screens with more on them */
+  compact?: boolean;
   /** What the app is doing with the last message, or null when it is ready for another */
   busy: string | null;
   onStart: () => void;
@@ -19,7 +21,7 @@ type Props = {
 };
 
 /** One large microphone button, with typing as the other way to say the same thing. */
-export function VoiceInput({ language, busy, onStart, onText, onError }: Props) {
+export function VoiceInput({ language, compact, busy, onStart, onText, onError }: Props) {
   const { t } = useLanguage();
   const speech = useSpeech();
   const [writing, setWriting] = useState(false);
@@ -52,7 +54,7 @@ export function VoiceInput({ language, busy, onStart, onText, onError }: Props) 
 
   return (
     <>
-      <div className="flex flex-col items-center gap-4 text-center">
+      <div className={`flex flex-col items-center text-center ${compact ? "gap-1" : "gap-4"}`}>
         <button
           type="button"
           disabled={working}
@@ -64,11 +66,11 @@ export function VoiceInput({ language, busy, onStart, onText, onError }: Props) 
             onStart();
             void recorder.start();
           }}
-          className={`flex size-36 items-center justify-center rounded-full disabled:bg-line disabled:text-muted ${
+          className={`flex ${compact ? "size-20" : "size-36"} items-center justify-center rounded-full disabled:bg-line disabled:text-muted ${
             recorder.recording ? "recording bg-marigold text-ink" : "bg-leaf text-white active:bg-leaf-dark"
           }`}
         >
-          {recorder.recording ? <StopIcon size={60} /> : <MicIcon size={68} />}
+          {recorder.recording ? <StopIcon size={compact ? 36 : 60} /> : <MicIcon size={compact ? 40 : 68} />}
         </button>
         <p id="mic-status" role="status" className="text-xl font-bold">
           {writing ? t("writing") : (busy ?? (recorder.recording ? t("stopSpeaking") : t("speak")))}
@@ -80,14 +82,14 @@ export function VoiceInput({ language, busy, onStart, onText, onError }: Props) 
         )}
       </div>
 
-      <form onSubmit={submit} className="mt-6">
+      <form onSubmit={submit} className={compact ? "mt-2" : "mt-6"}>
         <label htmlFor="typed" className="font-semibold">
           {t("typeHere")}
         </label>
         <textarea
           id="typed"
           dir="auto"
-          rows={2}
+          rows={compact ? 1 : 2}
           maxLength={1000}
           value={typed}
           onChange={(event) => setTyped(event.target.value)}

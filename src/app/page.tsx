@@ -24,7 +24,7 @@ export default function LanguagePage() {
   }
 
   return (
-    <>
+    <div className="mx-auto w-full max-w-md px-4 pt-5 pb-10">
       <p className="text-lg font-bold text-leaf">ArjiMitra</p>
       <h1 className="mt-3 flex items-center gap-3 text-2xl font-bold">
         <GlobeIcon size={30} />
@@ -58,6 +58,6 @@ export default function LanguagePage() {
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }

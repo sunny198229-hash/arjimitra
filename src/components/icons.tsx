@@ -48,6 +48,18 @@ export const FileIcon = ({ size }: { size?: number }) => (
   </Icon>
 );
 
+export const FormIcon = ({ size }: { size?: number }) => (
+  <Icon size={size}>
+    <path d="M5 3h14v18H5zM8.5 8H16M8.5 12.5l1.2 1.2 2-2.2M14 12.5h2M8.5 17H16" />
+  </Icon>
+);
+
+export const CheckIcon = ({ size }: { size?: number }) => (
+  <Icon size={size}>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </Icon>
+);
+
 export const PenIcon = ({ size }: { size?: number }) => (
   <Icon size={size}>
     <path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19zM13.5 7l3.5 3.5M12 20.5h8" />

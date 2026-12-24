@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AppScreen, ErrorMessage } from "@/components/AppScreen";
-import { FileIcon, PenIcon } from "@/components/icons";
+import { FileIcon, FormIcon, PenIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ListenButton } from "@/components/ListenButton";
 import { Samples } from "@/components/Samples";
@@ -49,6 +49,7 @@ function Home({ language }: { language: LanguageCode }) {
   const intro = `${t("homeTitle")}\n${t("homeIntro")}`;
   const choices = [
     { href: "/paper", label: t("paperTitle"), Icon: FileIcon },
+    { href: "/form", label: t("formTitle"), Icon: FormIcon },
     { href: "/letter", label: t("writeLetter"), Icon: PenIcon },
   ];
 

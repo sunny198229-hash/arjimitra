@@ -1,0 +1,55 @@
+import type { LanguageCode } from "../../config/languages";
+import type { FormValues } from "../form-values";
+import type { FormDefinition } from "../forms";
+import type { Letter, Said } from "../letter";
+import type { Explanation, PaperAnswer } from "../paper";
+
+export type PaperData = { mode: "paper"; explanation: Explanation; lines: string[]; partial: boolean; turns: (PaperAnswer & { question: string })[] };
+export type FormData = { mode: "form"; form: FormDefinition; sample: string | null; values: FormValues; visited: string[]; step: number };
+export type LetterData = { mode: "letter"; paper: string[]; said: Said[]; officeLanguage: LanguageCode; written: { letter: Letter; office: Letter; own: Letter } };
+export type SavedData = PaperData | FormData | LetterData;
+
+export type SavedSession<D extends SavedData = SavedData> = { id: string; title: string; language: LanguageCode; updatedAt: number; data: D };
+
+/** The part of the browser's Storage that is used, so tests can pass their own. */
+export type Box = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+const KEY = "arjimitra.saved.1";
+const MAX_SESSIONS = 50;
+
+/** Saves work in one box: session storage forgets it when the tab closes, local storage keeps it on this device. */
+export function createSessionStore(box: Box, owner = "guest", now: () => number = Date.now) {
+  const key = `${KEY}.${owner}`;
+
+  function list(): SavedSession[] {
+    try {
+      const saved: unknown = JSON.parse(box.getItem(key) ?? "[]");
+      return Array.isArray(saved) ? (saved as SavedSession[]).filter((s) => s?.id && s.data?.mode).sort((a, b) => b.updatedAt - a.updatedAt) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /** False when the browser refuses, for example because its storage is full. */
+  function write(sessions: SavedSession[]): boolean {
+    try {
+      box.setItem(key, JSON.stringify(sessions.slice(0, MAX_SESSIONS)));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  return {
+    list,
+    get: (id: string) => list().find((s) => s.id === id) ?? null,
+    save: (session: Omit<SavedSession, "updatedAt">) => write([{ ...session, updatedAt: now() }, ...list().filter((s) => s.id !== session.id)]),
+    rename: (id: string, title: string) => write(list().map((s) => (s.id === id && title.trim() ? { ...s, title: title.trim().slice(0, 80) } : s))),
+    remove: (id: string) => write(list().filter((s) => s.id !== id)),
+    clear: () => box.removeItem(key),
+    /** Fills an empty box, for the demo profiles. */
+    seed: (sessions: SavedSession[]) => (box.getItem(key) === null ? write(sessions) : true),
+  };
+}
+
+export type SessionStore = ReturnType<typeof createSessionStore>;

@@ -3,12 +3,12 @@
 /* The phone's own fonts already cover Indian scripts, so nothing is downloaded. */
 @theme {
   --font-sans: system-ui, "Noto Sans", "Nirmala UI", "Noto Nastaliq Urdu", sans-serif;
-  --color-counter: #f4f7f3;
-  --color-ink: #16231d;
-  --color-muted: #4a5a52;
-  --color-line: #c3cfc7;
-  --color-leaf: #0f5c4a;
-  --color-leaf-dark: #0a4537;
+  --color-counter: #fdfbf5;
+  --color-ink: #1c1f2e;
+  --color-muted: #575668;
+  --color-line: #d3cab8;
+  --color-leaf: #1e2a69;
+  --color-leaf-dark: #141d4d;
   --color-marigold: #f5b82e;
   --color-alert: #9c2b1c;
 }
@@ -43,7 +43,68 @@ body {
   }
 }
 
+/* A confirmed answer is written on the form like fresh ink. */
+.field-flash {
+  animation: field-flash 1.4s ease-out;
+}
+
+.ink-settle {
+  animation: ink-settle 220ms ease-out;
+}
+
+.tab-pulse {
+  animation: tab-pulse 2.8s ease-out forwards;
+}
+
+.stamp {
+  transform: rotate(8deg);
+}
+
+@keyframes field-flash {
+  0%,
+  35% {
+    background-color: #fef9c3;
+  }
+}
+
+@keyframes ink-settle {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes tab-pulse {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-area {
+    display: block !important;
+    overflow: visible !important;
+    background: #fff;
+    padding: 0;
+  }
+  [data-paper] {
+    border: 0;
+    box-shadow: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .field-flash,
+  .ink-settle {
+    animation: none;
+  }
   .recording {
     animation: none;
     box-shadow: 0 0 0 8px rgb(245 184 46 / 0.5);
