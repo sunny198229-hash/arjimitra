@@ -172,3 +172,20 @@ test("the menu shows where you are, what is saved, and closes in every way", asy
   await expect(menu).toBeHidden();
   await expect(page).toHaveURL(/\/form$/);
 });
+
+test("the person's own paper or words always come before the samples", async ({ page }) => {
+  await open(page, "/");
+  for (const path of ["/", "/form", "/understand", "/letter"]) {
+    await page.goto(path);
+    const own = page.locator("[data-intake]");
+    await expect(own).toBeVisible();
+    const bottom = (box: { y: number; height: number } | null) => box!.y + box!.height;
+    const samples = page.locator("[data-sample], [data-sample-notice]");
+    if (path !== "/letter") {
+      await expect(samples.first()).toBeVisible();
+      expect(bottom(await own.boundingBox()), path).toBeLessThan((await samples.first().boundingBox())!.y);
+    }
+    // Pictures are for the eye only.
+    expect(await page.locator("main").evaluate((main) => /\p{Extended_Pictographic}/u.test(main.innerHTML.replace(/<span aria-hidden="true"[^>]*>[^<]*<\/span>/g, "").replace(/<[^>]*>/g, ""))), path).toBe(false);
+  }
+});

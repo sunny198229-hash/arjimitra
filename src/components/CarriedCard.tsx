@@ -1,6 +1,7 @@
 "use client";
 
 import type { Carried } from "@/lib/carried";
+import { Emoji } from "./icons";
 import { useLanguage, type MessageKey } from "./LanguageProvider";
 
 const LABELS: Record<keyof Carried, MessageKey> = { sender: "whoSent", issue: "aboutPaper", reference: "referenceNumber", amount: "amount", lastDate: "lastDate" };
@@ -9,8 +10,10 @@ const LABELS: Record<keyof Carried, MessageKey> = { sender: "whoSent", issue: "a
 export function CarriedCard({ facts, onClear }: { facts: Carried; onClear?: () => void }) {
   const { t } = useLanguage();
   return (
-    <section data-carried className="mt-2 rounded-xl border-2 border-marigold bg-amber-50 p-4">
-      <h2 className="text-lg font-bold">{t("carriedTitle")}</h2>
+    <section data-carried className="mt-2 rounded-xl border-2 border-amber-500 bg-amber-50 p-4">
+      <h2 className="text-lg font-bold">
+        <Emoji>✨</Emoji> {t("carriedTitle")}
+      </h2>
       <dl className="mt-2 space-y-2 text-base">
         {(Object.keys(LABELS) as (keyof Carried)[]).map(
           (name) =>

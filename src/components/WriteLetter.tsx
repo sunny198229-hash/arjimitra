@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ErrorMessage } from "@/components/AppScreen";
 import { CarriedCard } from "@/components/CarriedCard";
+import { Emoji } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
 import { LetterResult, OfficeLanguage } from "@/components/LetterResult";
 import { ListenButton } from "@/components/ListenButton";
@@ -206,13 +207,20 @@ export function WriteLetter({ language, savedId }: { language: LanguageCode; sav
   return (
     <>
       {card}
-      <h1 className="mt-4 text-2xl font-bold">{t("writeLetter")}</h1>
-      <p className="mt-2 text-xl">{opening}</p>
-      <div className="mt-4 mb-6">
+      <h1 className="mt-4 text-2xl font-bold">
+        <Emoji>✉️</Emoji> {t("writeLetter")}
+      </h1>
+      <section data-intake className="mt-4 rounded-2xl border border-line bg-white p-4 shadow-sm sm:p-6">
+        <h2 className="text-xl font-bold">
+          <Emoji>🎙️</Emoji> {t("tellLetter")}
+        </h2>
+        <p className="mt-1 mb-4 text-lg text-muted">{opening}</p>
+        <VoiceInput compact language={language} busy={null} onStart={() => setError(null)} onText={begin} onError={setError} />
+        <ErrorMessage code={error ?? speech.error} />
+      </section>
+      <div className="mt-4">
         <ListenButton text={opening} />
       </div>
-      <VoiceInput language={language} busy={null} onStart={() => setError(null)} onText={begin} onError={setError} />
-      <ErrorMessage code={error ?? speech.error} />
       <OfficeLanguage value={officeLanguage} onChange={setOfficeLanguage} />
     </>
   );

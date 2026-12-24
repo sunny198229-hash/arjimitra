@@ -8,6 +8,9 @@ function Icon({ children, size = 24, stroke = 2 }: { children: ReactNode; size?:
   );
 }
 
+/** A picture for the eye only: screen readers and the voice skip it. */
+export const Emoji = ({ children }: { children: string }) => <span aria-hidden="true">{children}</span>;
+
 export const MicIcon = ({ size }: { size?: number }) => (
   <Icon size={size}>
     <rect x="9" y="2.5" width="6" height="11" rx="3" />
@@ -76,24 +79,6 @@ export const CheckIcon = ({ size }: { size?: number }) => (
 export const PenIcon = ({ size }: { size?: number }) => (
   <Icon size={size}>
     <path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19zM13.5 7l3.5 3.5M12 20.5h8" />
-  </Icon>
-);
-
-export const DownloadIcon = ({ size }: { size?: number }) => (
-  <Icon size={size}>
-    <path d="M12 3v12M7 10.5l5 5 5-5M4 20h16" />
-  </Icon>
-);
-
-export const ShareIcon = ({ size }: { size?: number }) => (
-  <Icon size={size}>
-    <path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" />
-  </Icon>
-);
-
-export const CopyIcon = ({ size }: { size?: number }) => (
-  <Icon size={size}>
-    <path d="M9 8h11v13H9zM15 8V3H4v13h5" />
   </Icon>
 );
 

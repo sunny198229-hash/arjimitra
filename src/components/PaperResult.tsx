@@ -10,7 +10,7 @@ import type { Fact, PaperAnswer } from "@/lib/paper";
 import { splitSentences } from "@/lib/split-text";
 import { savedWork } from "@/lib/storage/browser-store";
 import { ErrorMessage } from "./AppScreen";
-import { PenIcon } from "./icons";
+import { Emoji } from "./icons";
 import { useLanguage, type MessageKey } from "./LanguageProvider";
 import { ListenButton } from "./ListenButton";
 import { useSession } from "./SessionProvider";
@@ -100,8 +100,10 @@ export function PaperResult({ paper, written, language, onAnother, onExplainAgai
   return (
     <>
       {e.scam.length > 0 && (
-        <section role="alert" className="mt-4 rounded-xl border-4 border-alert bg-white p-4">
-          <h1 className="text-2xl font-bold text-alert">{t("scamWarning")}</h1>
+        <section role="alert" className="mt-4 rounded-xl border-2 border-alert bg-red-50 p-4">
+          <h1 className="text-2xl font-bold text-alert">
+            <Emoji>🛡️</Emoji> {t("scamWarning")}
+          </h1>
           {e.scam.map(({ kind, source }) => (
             <div key={kind} className="mt-3">
               <p className="text-xl font-semibold">{t(`scam_${kind}`)}</p>
@@ -151,23 +153,27 @@ export function PaperResult({ paper, written, language, onAnother, onExplainAgai
       <section className="mt-8 border-t-2 border-line pt-6">
         <h2 className="mb-5 text-2xl font-bold">{t("askPaper")}</h2>
         {turns.map((turn, i) => (
-          <article key={i} className="mb-5 rounded-xl border-2 border-line bg-white p-4">
-            <h3 className="font-semibold text-muted">{t("youSaid")}</h3>
-            <p dir="auto" className="text-lg break-words">
-              {turn.question}
-            </p>
-            <h3 className="mt-3 font-semibold text-muted">{t("answer")}</h3>
-            <p className="mb-3 text-xl leading-relaxed whitespace-pre-line">{answerText(turn)}</p>
-            {turn.sources.map((source) => (
-              <Source key={source} text={source} />
-            ))}
-            <div className="mt-4">
-              <ListenButton text={answerText(turn)} />
+          <article key={i} className="mb-5">
+            <div className="ms-auto w-fit max-w-[85%] rounded-2xl rounded-ee-sm bg-leaf px-4 py-2 text-white">
+              <h3 className="sr-only">{t("youSaid")}</h3>
+              <p dir="auto" className="text-lg break-words">
+                {turn.question}
+              </p>
+            </div>
+            <div className="mt-3 rounded-2xl rounded-ss-sm border border-line bg-white p-4 shadow-sm">
+              <h3 className="text-sm font-semibold text-muted">{t("answer")}</h3>
+              <p className="mb-3 text-xl leading-relaxed whitespace-pre-line">{answerText(turn)}</p>
+              {turn.sources.map((source) => (
+                <Source key={source} text={source} />
+              ))}
+              <div className="mt-4">
+                <ListenButton text={answerText(turn)} />
+              </div>
             </div>
           </article>
         ))}
         {asking && (
-          <p dir="auto" className="mb-5 text-lg break-words">
+          <p dir="auto" className="ms-auto mb-5 w-fit max-w-[85%] rounded-2xl rounded-ee-sm bg-leaf px-4 py-2 text-lg break-words text-white">
             {asking}
           </p>
         )}
@@ -187,7 +193,7 @@ export function PaperResult({ paper, written, language, onAnother, onExplainAgai
           <h2 className="text-2xl font-bold">{t("replyOffer")}</h2>
           <p className="mt-1 text-lg">{t("replyOfferNote")}</p>
           <button type="button" onClick={writeReply} className="mt-4 flex min-h-16 w-full items-center justify-center gap-3 rounded-xl bg-leaf px-4 text-xl font-bold text-white active:bg-leaf-dark">
-            <PenIcon />
+            <Emoji>✉️</Emoji>
             {t("writeLetter")}
           </button>
         </section>
@@ -203,7 +209,7 @@ export function PaperResult({ paper, written, language, onAnother, onExplainAgai
 function Item({ label, facts, large }: { label: MessageKey; facts: (Fact | null)[]; large?: boolean }) {
   const { t } = useLanguage();
   return (
-    <div className="rounded-xl border-2 border-line bg-white p-4">
+    <div className="rounded-xl border border-line bg-white p-4 shadow-sm">
       <dt className="font-semibold text-muted">{t(label)}</dt>
       {facts.map((fact, i) => (
         <dd key={i} className={i > 0 ? "mt-4 border-t-2 border-line pt-3" : undefined}>

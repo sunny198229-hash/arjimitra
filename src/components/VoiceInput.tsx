@@ -112,7 +112,7 @@ export function VoiceInput({ language, compact, busy, onStart, onText, onError }
             event.preventDefault();
             event.currentTarget.form?.requestSubmit();
           }}
-          className="mt-2 block w-full rounded-xl border-2 border-line bg-white p-3 text-xl"
+          className="mt-2 block w-full rounded-xl border-2 border-stone-400 bg-white p-3 text-xl focus:border-leaf"
         />
         <p id="typed-hint" className="mt-1 hidden text-sm text-muted lg:block">
           {t("enterHint")}
@@ -120,7 +120,7 @@ export function VoiceInput({ language, compact, busy, onStart, onText, onError }
         <button
           type="submit"
           disabled={working || recorder.recording || !typed.trim()}
-          className="mt-3 min-h-14 w-full rounded-xl border-2 border-leaf bg-white text-lg font-bold text-leaf active:bg-counter disabled:border-line disabled:text-muted"
+          className="mt-3 min-h-14 w-full rounded-xl bg-marigold text-lg font-bold text-ink hover:brightness-95 active:brightness-90 disabled:bg-marigold-soft disabled:text-muted"
         >
           {t("send")}
         </button>

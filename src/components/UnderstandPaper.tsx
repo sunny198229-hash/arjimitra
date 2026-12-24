@@ -1,14 +1,14 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ErrorMessage } from "@/components/AppScreen";
-import { CameraCaptureModal } from "@/components/CameraCaptureModal";
-import { CameraIcon, FileIcon } from "@/components/icons";
+import { Emoji, FileIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ListenButton } from "@/components/ListenButton";
+import { PaperIntake } from "@/components/PaperIntake";
 import { PaperResult } from "@/components/PaperResult";
-import { NOTICE_TEXT } from "@/components/Samples";
+import { NOTICE_TEXT, Samples } from "@/components/Samples";
 import { useSession } from "@/components/SessionProvider";
 import { useSpeech } from "@/components/SpeechProvider";
 import { langTag, type LanguageCode } from "@/config/languages";
@@ -34,7 +34,6 @@ export function UnderstandPaper({ language, savedId }: { language: LanguageCode;
   const [step, setStep] = useState<Step | null>(null);
   const [pages, setPages] = useState({ read: 0, total: 0 });
   const [error, setError] = useState<ErrorCode | null>(null);
-  const [camera, setCamera] = useState(false);
   // Kept so that trying again after a dropped connection does not pay to read the paper twice.
   const jobId = useRef<string | null>(null);
   const leaving = useRef(new AbortController());
@@ -63,14 +62,7 @@ export function UnderstandPaper({ language, savedId }: { language: LanguageCode;
     window.scrollTo(0, 0);
   }
 
-  function choose(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (file) void take(file);
-  }
-
   async function take(file: File) {
-    setCamera(false);
     startOver();
     try {
       setPaper(await preparePaper(file));
@@ -184,29 +176,15 @@ export function UnderstandPaper({ language, savedId }: { language: LanguageCode;
 
   return (
     <>
-      <h1 className="mt-4 text-2xl font-bold">{t("paperTitle")}</h1>
-      <p className="mt-2 text-xl">{t("paperIntro")}</p>
+      <h1 className="mt-4 text-2xl font-bold">
+        <Emoji>📄</Emoji> {t("paperTitle")}
+      </h1>
+      <PaperIntake emoji="📂" title={t("ownPaper")} note={t("paperIntro")} onFile={(file) => void take(file)} />
+      <ErrorMessage code={error ?? speech.error} />
       <div className="mt-4">
         <ListenButton text={t("paperIntro")} />
       </div>
-      <ErrorMessage code={error ?? speech.error} />
-      <button
-        type="button"
-        onClick={() => {
-          speech.stop();
-          setCamera(true);
-        }}
-        className="mt-7 flex min-h-44 w-full flex-col items-center justify-center gap-3 rounded-2xl bg-leaf px-4 text-2xl font-bold text-white active:bg-leaf-dark"
-      >
-        <CameraIcon size={64} />
-        {t("takePhoto")}
-      </button>
-      {camera && <CameraCaptureModal onPhoto={(photo) => void take(photo)} onClose={() => setCamera(false)} />}
-      <label className="mt-3 flex min-h-16 w-full cursor-pointer items-center justify-center gap-3 rounded-xl border-2 border-leaf bg-white px-4 text-lg font-bold text-leaf focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-marigold active:bg-counter">
-        <FileIcon />
-        {t("chooseFile")}
-        <input type="file" accept="image/*,application/pdf" onChange={choose} className="sr-only" />
-      </label>
+      <Samples title="orSamplePaper" notices />
     </>
   );
 }

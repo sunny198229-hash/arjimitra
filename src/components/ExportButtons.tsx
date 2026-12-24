@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { copyToClipboard, downloadFile, whatsAppUrl } from "@/lib/export";
-import { CopyIcon, DownloadIcon, ShareIcon } from "./icons";
+import { Emoji } from "./icons";
 import { useLanguage } from "./LanguageProvider";
 import { useToast } from "./ToastProvider";
 
@@ -68,7 +68,7 @@ export function ExportButtons({ text, message, fileName, makePdf, onPdfError, wi
         disabled={makingPdf || disabled}
         className={`flex min-h-16 w-full items-center justify-center gap-3 rounded-xl px-4 text-xl font-bold text-white disabled:bg-line disabled:text-muted ${done === "pdf" ? "bg-emerald-700" : "bg-leaf active:bg-leaf-dark"}`}
       >
-        {done !== "pdf" && <DownloadIcon />}
+        {done !== "pdf" && <Emoji>📥</Emoji>}
         <span aria-live="polite">{makingPdf ? t("makingPdf") : done === "pdf" ? `✓ ${t("pdfDownloaded")}` : t("downloadPdf")}</span>
       </button>
       {withText && (
@@ -81,12 +81,12 @@ export function ExportButtons({ text, message, fileName, makePdf, onPdfError, wi
           }}
           className={`${PLAIN} ${done === "text" ? DONE : ""}`}
         >
-          {done !== "text" && <DownloadIcon />}
+          {done !== "text" && <Emoji>📥</Emoji>}
           {done === "text" ? `✓ ${t("downloaded")}` : t("downloadText")}
         </button>
       )}
       <button type="button" data-export="copy" onClick={copy} className={`${PLAIN} ${done === "copied" ? DONE : ""}`}>
-        {done !== "copied" && <CopyIcon />}
+        {done !== "copied" && <Emoji>📋</Emoji>}
         {done === "copied" ? `✓ ${t("copied")}` : t("copyLetter")}
       </button>
       <div role="alert">{failed && <p className="rounded-xl border-2 border-alert bg-white p-3 text-base font-semibold text-alert">{t("copyFailed")}</p>}</div>
@@ -100,7 +100,7 @@ export function ExportButtons({ text, message, fileName, makePdf, onPdfError, wi
           onClick={() => void copyToClipboard(message).then((worked) => worked && toast(t("whatsAppToast")))}
           className={PLAIN}
         >
-          <ShareIcon />
+          <Emoji>💬</Emoji>
           {t("shareWhatsApp")}
         </a>
         <p className="mt-1 text-center text-sm text-muted">{t("whatsAppNote")}</p>

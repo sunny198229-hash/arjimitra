@@ -27,7 +27,7 @@ export function AppHeader() {
   return (
     <header data-app-header className="no-print sticky top-0 z-30 flex h-14 items-center bg-leaf pe-1 text-base text-white sm:gap-1 sm:px-3">
       <AppMenu className="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-white/15 active:bg-white/25" />
-      <Link href="/" className="inline-flex min-h-11 shrink-0 items-center text-sm font-bold tracking-tight min-[360px]:text-base sm:text-xl">
+      <Link href="/" className="inline-flex min-h-11 shrink-0 items-center text-sm font-bold tracking-tight min-[390px]:text-base sm:text-xl">
         ArjiMitra
       </Link>
       <div data-nav-arrows className="ms-1 flex shrink-0 items-center rounded-lg bg-white/10 sm:ms-2">
@@ -53,7 +53,7 @@ export function AppHeader() {
       <div className="ms-auto flex min-w-0 items-center gap-1 ps-1 sm:gap-3">
         <label
           data-language-pill
-          className="relative flex h-11 min-w-12 items-center justify-center gap-0.5 rounded-full border border-white/30 bg-white/15 px-1 text-xs font-bold hover:bg-white/25 focus-within:outline-3 focus-within:outline-marigold min-[360px]:gap-1 min-[360px]:px-2 sm:px-3 sm:text-base"
+          className="relative flex h-11 min-w-12 items-center justify-center gap-0.5 rounded-full border border-white/30 bg-white/15 px-1 text-[11px] font-bold hover:bg-white/25 focus-within:outline-3 focus-within:outline-marigold min-[390px]:gap-1 min-[390px]:px-2 min-[390px]:text-xs sm:px-3 sm:text-base"
         >
           <span aria-hidden="true" className="hidden min-[360px]:inline">
             🌐

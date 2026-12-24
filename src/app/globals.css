@@ -1,16 +1,23 @@
 @import "tailwindcss";
 
-/* The phone's own fonts already cover Indian scripts, so nothing is downloaded. */
 @theme {
-  --font-sans: system-ui, "Noto Sans", "Nirmala UI", "Noto Nastaliq Urdu", sans-serif;
+  --font-sans: var(--font-inter), "Inter", "Noto Sans Devanagari", system-ui, "Noto Sans", "Nirmala UI", "Noto Nastaliq Urdu", sans-serif;
   --color-counter: #fdfbf5;
-  --color-ink: #1c1f2e;
-  --color-muted: #575668;
-  --color-line: #d3cab8;
+  --color-parchment: #f4efe6;
+  --color-ink: #1c1917;
+  --color-muted: #57534e;
+  --color-line: #e6e0d4;
+  --color-rule: #d6d3d1;
   --color-leaf: #1e2a69;
-  --color-leaf-dark: #141d4d;
-  --color-marigold: #f5b82e;
-  --color-alert: #9c2b1c;
+  --color-leaf-dark: #162052;
+  --color-marigold: #e69b3a;
+  --color-marigold-soft: #f3c88b;
+  --color-alert: #dc2626;
+  --color-amber-50: #fffbeb;
+  --color-amber-500: #f59e0b;
+  --color-amber-700: #b45309;
+  --color-emerald-600: #16a34a;
+  --color-emerald-700: #15803d;
 }
 
 /* The page behind the page: without a colour here, some phones show black while a list gets shorter. */
@@ -43,10 +50,10 @@ body {
 
 @keyframes pulse-ring {
   from {
-    box-shadow: 0 0 0 0 rgb(245 184 46 / 0.6);
+    box-shadow: 0 0 0 0 rgb(230 155 58 / 0.6);
   }
   to {
-    box-shadow: 0 0 0 28px rgb(245 184 46 / 0);
+    box-shadow: 0 0 0 28px rgb(230 155 58 / 0);
   }
 }
 
@@ -140,6 +147,6 @@ body {
   }
   .recording {
     animation: none;
-    box-shadow: 0 0 0 8px rgb(245 184 46 / 0.5);
+    box-shadow: 0 0 0 8px rgb(230 155 58 / 0.5);
   }
 }

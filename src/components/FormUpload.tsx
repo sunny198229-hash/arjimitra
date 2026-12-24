@@ -1,23 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { LanguageCode } from "@/config/languages";
 import { readForm, sendPaper, toErrorCode, waitForPaper } from "@/lib/browser-api";
 import type { ErrorCode } from "@/lib/errors";
 import type { FormDefinition } from "@/lib/forms";
 import { preparePaper, type PreparedPaper } from "@/lib/prepare-paper";
 import { ErrorMessage } from "./AppScreen";
-import { CameraCaptureModal } from "./CameraCaptureModal";
-import { CameraIcon, FileIcon } from "./icons";
 import { useLanguage } from "./LanguageProvider";
-
-const PICK = "flex min-h-16 w-full items-center justify-center gap-3 rounded-xl border-2 border-leaf bg-white px-3 text-lg font-bold text-leaf active:bg-counter disabled:border-line disabled:text-muted";
+import { PaperIntake } from "./PaperIntake";
 
 /** Reads a photo or PDF of a blank form and hands over the details it asks for. */
 export function FormUpload({ language, onForm }: { language: LanguageCode; onForm: (form: FormDefinition) => void }) {
   const { t } = useLanguage();
   const [paper, setPaper] = useState<PreparedPaper | null>(null);
-  const [camera, setCamera] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ErrorCode | null>(null);
   // Kept so that trying again does not pay to read the form twice.
@@ -30,14 +26,7 @@ export function FormUpload({ language, onForm }: { language: LanguageCode; onFor
   }, []);
   useEffect(() => () => void (paper?.preview && URL.revokeObjectURL(paper.preview)), [paper]);
 
-  function choose(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (file) void take(file);
-  }
-
   async function take(file: File) {
-    setCamera(false);
     setError(null);
     setPaper(null);
     jobId.current = null;
@@ -65,20 +54,8 @@ export function FormUpload({ language, onForm }: { language: LanguageCode; onFor
   }
 
   return (
-    <section className="mt-6">
-      <h2 className="text-xl font-bold">{t("uploadForm")}</h2>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <button type="button" disabled={busy} onClick={() => setCamera(true)} className={PICK}>
-          <CameraIcon />
-          {t("takePhoto")}
-        </button>
-        <label className={`cursor-pointer focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-marigold ${PICK}`}>
-          <FileIcon />
-          {t("chooseFile")}
-          <input type="file" accept="image/*,application/pdf" disabled={busy} onChange={choose} className="sr-only" />
-        </label>
-      </div>
-      {camera && <CameraCaptureModal onPhoto={(photo) => void take(photo)} onClose={() => setCamera(false)} />}
+    <>
+      <PaperIntake emoji="📝" title={t("ownForm")} note={t("ownFormNote")} busy={busy} onFile={(file) => void take(file)} />
       {paper && (
         <div className="mt-4 rounded-xl border border-line bg-white p-4">
           {paper.problem && <p className="mb-3 rounded-lg border-2 border-marigold p-3 font-semibold">{t(`photo_${paper.problem}`)}</p>}
@@ -94,6 +71,6 @@ export function FormUpload({ language, onForm }: { language: LanguageCode; onFor
         </div>
       )}
       <ErrorMessage code={error} />
-    </section>
+    </>
   );
 }

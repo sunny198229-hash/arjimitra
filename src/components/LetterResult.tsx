@@ -133,7 +133,7 @@ const plain = (blank: string) => blank.replace(/[[\]]/g, "");
 
 function LetterView({ letter, language }: { letter: Letter; language: LanguageCode }) {
   return (
-    <article lang={langTag(language)} dir={getLanguage(language).dir} className="rounded-xl border-2 border-line bg-white p-4 text-lg break-words whitespace-pre-line">
+    <article lang={langTag(language)} dir={getLanguage(language).dir} className="rounded-xl border border-line bg-white p-4 text-lg break-words shadow-sm whitespace-pre-line">
       {letterText(letter)
         .split(/(\[[^\]]+\])/)
         .map((part, i) => (i % 2 ? <mark key={i} className="bg-marigold px-1 font-semibold text-ink">{part}</mark> : part))}
@@ -150,7 +150,7 @@ export function OfficeLanguage({ value, onChange, disabled }: { value: LanguageC
         value={value}
         disabled={disabled}
         onChange={(event) => isLanguageCode(event.target.value) && onChange(event.target.value)}
-        className="mt-2 block min-h-14 w-full rounded-xl border-2 border-line bg-white px-3 text-xl"
+        className="mt-2 block min-h-14 w-full rounded-xl border-2 border-stone-400 bg-white px-3 text-xl"
       >
         {/* Offices do not take letters in Hinglish. */}
         {LANGUAGES.filter(({ code }) => code !== "hinglish").map(({ code, nativeName }) => (

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { LanguageProvider } from "@/components/LanguageProvider";
@@ -6,6 +7,9 @@ import { NavHistoryProvider } from "@/components/NavHistoryProvider";
 import { OfflineSupport } from "@/components/OfflineSupport";
 import { SessionProvider } from "@/components/SessionProvider";
 import "./globals.css";
+
+// Only Latin letters are downloaded. The phone's own fonts already cover the Indian scripts.
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
   title: "ArjiMitra",
@@ -22,7 +26,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN" dir="ltr" suppressHydrationWarning>
+    <html lang="en-IN" dir="ltr" className={inter.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: BEFORE_PAINT }} />
       </head>

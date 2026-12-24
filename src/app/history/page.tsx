@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AppScreen } from "@/components/AppScreen";
+import { Emoji } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
 import { SAVED_KINDS, SavedStatus } from "@/components/SavedItem";
 import { useSaved } from "@/components/useSaved";
@@ -47,7 +48,9 @@ function History({ language }: { language: LanguageCode }) {
 
   return (
     <>
-      <h1 className="mt-4 text-2xl font-bold">{t("history")}</h1>
+      <h1 className="mt-4 text-2xl font-bold">
+        <Emoji>💾</Emoji> {t("history")}
+      </h1>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 rounded-xl border border-line bg-white px-4 py-2">
         <p data-active-profile>
           {t("activeProfile")}: <strong>{profile ? DEMO_PROFILES[profile].name : t("guest")}</strong>
@@ -74,7 +77,7 @@ function History({ language }: { language: LanguageCode }) {
         <>
           <label className="mt-4 block font-semibold">
             {t("searchSaved")}
-            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} className="mt-1 block min-h-12 w-full rounded-xl border-2 border-line bg-white px-3 text-lg" />
+            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} className="mt-1 block min-h-12 w-full rounded-xl border-2 border-stone-400 bg-white px-3 text-lg" />
           </label>
           {groups.map(
             ({ label, items }) =>
@@ -115,7 +118,7 @@ function History({ language }: { language: LanguageCode }) {
                                 ref={focusOnce}
                                 onChange={(event) => setRenaming({ id: session.id, title: event.target.value })}
                                 onKeyDown={(event) => event.key === "Escape" && setRenaming(null)}
-                                className="min-h-12 w-full min-w-0 rounded-lg border-2 border-line px-2 sm:w-auto sm:flex-1"
+                                className="min-h-12 w-full min-w-0 rounded-lg border-2 border-stone-400 px-2 sm:w-auto sm:flex-1"
                               />
                               <button type="submit" className={LINK}>
                                 {t("saveName")}

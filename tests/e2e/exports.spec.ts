@@ -36,7 +36,7 @@ test("every way to export a finished form works and says so", async ({ page, con
   await expect(button(page, "copy")).toHaveText("✓ Copied");
   await expect(page.locator("[data-toast]")).toContainText("Copied to clipboard");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("PIN Code: 411038");
-  await expect(button(page, "copy")).toHaveText("Copy", { timeout: 4000 });
+  await expect(button(page, "copy")).toHaveText(/Copy$/, { timeout: 4000 });
 
   const url = page.url();
   const scroll = await page.evaluate(() => scrollY);

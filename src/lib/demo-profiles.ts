@@ -6,10 +6,10 @@ import type { FormData, PaperData, SavedSession } from "./storage/session-store"
 
 /** Made-up people with made-up work, so that anyone can see a used app in one tap. */
 export const DEMO_PROFILES = {
-  ramesh: { name: "Ramesh Patil", place: "Pune · मराठी", language: "mr-IN" },
-  sunita: { name: "Sunita Devi", place: "Lucknow · हिन्दी", language: "hi-IN" },
-  judge: { name: "Judge Fresh Sandbox", place: "English", language: "en-IN" },
-} as const satisfies Record<string, { name: string; place: string; language: LanguageCode }>;
+  ramesh: { name: "Ramesh Patil", language: "mr-IN" },
+  sunita: { name: "Sunita Devi", language: "hi-IN" },
+  judge: { name: "Judge Fresh Sandbox", language: "en-IN" },
+} as const satisfies Record<string, { name: string; language: LanguageCode }>;
 
 export type DemoProfile = keyof typeof DEMO_PROFILES;
 export const DEMO_PROFILE_IDS = Object.keys(DEMO_PROFILES) as DemoProfile[];

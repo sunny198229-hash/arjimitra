@@ -17,7 +17,7 @@ type Props = {
 export function AppScreen({ children, wide, instant }: Props) {
   const { language, ready } = useLanguage();
   if (!ready && !instant) return null;
-  return wide ? children(language) : <div className="mx-auto w-full max-w-md px-4 pt-1 pb-10">{children(language)}</div>;
+  return wide ? children(language) : <div className="mx-auto w-full max-w-md px-4 pt-1 pb-10 md:max-w-2xl">{children(language)}</div>;
 }
 
 export function ErrorMessage({ code }: { code: ErrorCode | null }) {
