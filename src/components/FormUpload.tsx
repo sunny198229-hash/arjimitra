@@ -55,7 +55,7 @@ export function FormUpload({ language, onForm }: { language: LanguageCode; onFor
 
   return (
     <>
-      <PaperIntake emoji="📝" title={t("ownForm")} note={t("ownFormNote")} busy={busy} onFile={(file) => void take(file)} />
+      <PaperIntake samples="forms" emoji="📝" title={t("ownForm")} note={t("ownFormNote")} busy={busy} onFile={(file) => void take(file)} />
       {paper && (
         <div className="mt-4 rounded-xl border border-line bg-white p-4">
           {paper.problem && <p className="mb-3 rounded-lg border-2 border-marigold p-3 font-semibold">{t(`photo_${paper.problem}`)}</p>}

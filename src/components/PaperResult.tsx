@@ -100,7 +100,7 @@ export function PaperResult({ paper, written, language, onAnother, onExplainAgai
   return (
     <>
       {e.scam.length > 0 && (
-        <section role="alert" className="mt-4 rounded-xl border-2 border-alert bg-red-50 p-4">
+        <section role="alert" data-scam className="mt-4 rounded-xl border-2 border-alert bg-red-50 p-4">
           <h1 className="text-2xl font-bold text-alert">
             <Emoji>🛡️</Emoji> {t("scamWarning")}
           </h1>

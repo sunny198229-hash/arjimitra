@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ChangeEvent } from "react";
+import { DEMO_UPLOADS } from "@/lib/demo-uploads";
 import { CameraCaptureModal } from "./CameraCaptureModal";
 import { Emoji } from "./icons";
 import { useLanguage } from "./LanguageProvider";
@@ -9,7 +10,7 @@ import { useSpeech } from "./SpeechProvider";
 const PICK = "flex min-h-16 w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-lg font-bold";
 
 /** The person's own paper, by camera or from the device. Always the first thing on its screen. */
-export function PaperIntake({ emoji, title, note, busy, onFile }: { emoji: string; title: string; note?: string; busy?: boolean; onFile: (file: File) => void }) {
+export function PaperIntake({ emoji, title, note, samples, busy, onFile }: { emoji: string; title: string; note?: string; samples: keyof typeof DEMO_UPLOADS; busy?: boolean; onFile: (file: File) => void }) {
   const { t } = useLanguage();
   const speech = useSpeech();
   const [camera, setCamera] = useState(false);
@@ -47,6 +48,21 @@ export function PaperIntake({ emoji, title, note, busy, onFile }: { emoji: strin
           <input type="file" accept="image/*,application/pdf" disabled={busy} onChange={choose} className="sr-only" />
         </label>
       </div>
+      <details data-sample-files className="mt-3 text-base text-muted">
+        <summary className="flex min-h-11 cursor-pointer items-center gap-2 underline decoration-line underline-offset-4">
+          <Emoji>💻</Emoji>
+          {t("sampleFiles")}
+        </summary>
+        <ul translate="no" dir="ltr">
+          {DEMO_UPLOADS[samples].map((name) => (
+            <li key={name}>
+              <a href={`/demo-uploads/${name}`} download className="flex min-h-11 items-center break-all text-leaf underline">
+                {name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
       {camera && (
         <CameraCaptureModal
           onPhoto={(photo) => {

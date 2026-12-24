@@ -31,17 +31,22 @@ export function Samples({ title, forms, notices }: { title: MessageKey; forms?: 
         <ul className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
           {SAMPLE_FORM_IDS.map((id) => (
             <li key={id}>
-              <button
-                type="button"
+              {/* A real link, so that a tap also counts before the page is ready. */}
+              <Link
+                href={`/form?sample=${id}`}
                 data-sample={id}
-                onClick={() => router.push(`/form/${newForm(id, language)}`)}
+                onClick={(event) => {
+                  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+                  event.preventDefault();
+                  router.push(`/form/${newForm(id, language)}`);
+                }}
                 className={`flex min-h-28 flex-col items-center gap-1 px-1 py-2 pt-3 text-center text-sm min-[390px]:px-2 min-[390px]:text-base leading-snug font-bold break-words ${CARD}`}
               >
                 <span aria-hidden="true" className="text-3xl leading-tight">
                   {FORM_EMOJI[id]}
                 </span>
                 {t(`form_${id}`)}
-              </button>
+              </Link>
             </li>
           ))}
         </ul>

@@ -179,7 +179,7 @@ export function UnderstandPaper({ language, savedId }: { language: LanguageCode;
       <h1 className="mt-4 text-2xl font-bold">
         <Emoji>📄</Emoji> {t("paperTitle")}
       </h1>
-      <PaperIntake emoji="📂" title={t("ownPaper")} note={t("paperIntro")} onFile={(file) => void take(file)} />
+      <PaperIntake samples="notices" emoji="📂" title={t("ownPaper")} note={t("paperIntro")} onFile={(file) => void take(file)} />
       <ErrorMessage code={error ?? speech.error} />
       <div className="mt-4">
         <ListenButton text={t("paperIntro")} />
