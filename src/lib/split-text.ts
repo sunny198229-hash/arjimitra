@@ -53,3 +53,12 @@ function characterCut(text: string, max: number): number {
   }
   return cut || max;
 }
+
+/** Right-to-left text would show "88 4512" as "4512 88". Invisible marks keep the groups of a number in order. */
+export function keepNumberOrder(text: string): string {
+  return withoutOrderMarks(text).replace(/\d[\d,./-]*(?: \d[\d,./-]*)+/g, "\u2066$&\u2069");
+}
+
+export function withoutOrderMarks(text: string): string {
+  return text.replace(/[\u2066\u2069]/g, "");
+}

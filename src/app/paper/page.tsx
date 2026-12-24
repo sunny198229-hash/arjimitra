@@ -6,9 +6,10 @@ import { CameraIcon, FileIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ListenButton } from "@/components/ListenButton";
 import { PaperResult } from "@/components/PaperResult";
+import { useSession } from "@/components/SessionProvider";
 import { useSpeech } from "@/components/SpeechProvider";
 import type { LanguageCode } from "@/config/languages";
-import { explainPaper, sendPaper, toErrorCode, waitForPaper, type ExplainedPaper } from "@/lib/browser-api";
+import { explainPaper, sendPaper, toErrorCode, waitForPaper } from "@/lib/browser-api";
 import type { ErrorCode } from "@/lib/errors";
 import { preparePaper, type PreparedPaper } from "@/lib/prepare-paper";
 
@@ -22,7 +23,9 @@ function UnderstandPaper({ language }: { language: LanguageCode }) {
   const { t } = useLanguage();
   const speech = useSpeech();
   const [paper, setPaper] = useState<PreparedPaper | null>(null);
-  const [result, setResult] = useState<ExplainedPaper | null>(null);
+  const session = useSession();
+  // Coming back from a letter shows the same paper again.
+  const result = session.paper?.language === language ? session.paper.result : null;
   const [step, setStep] = useState<Step | null>(null);
   const [pages, setPages] = useState({ read: 0, total: 0 });
   const [error, setError] = useState<ErrorCode | null>(null);
@@ -40,7 +43,7 @@ function UnderstandPaper({ language }: { language: LanguageCode }) {
     speech.stop();
     jobId.current = null;
     setPaper(null);
-    setResult(null);
+    session.update({ paper: null });
     setError(null);
     window.scrollTo(0, 0);
   }
@@ -72,7 +75,7 @@ function UnderstandPaper({ language }: { language: LanguageCode }) {
       await waitForPaper(jobId.current, signal, (read, total) => setPages({ read, total }));
       setStep("explainingPaper");
       const explained = await explainPaper(jobId.current, language, signal);
-      setResult(explained);
+      session.update({ paper: { result: explained, language, turns: [] } });
       window.scrollTo(0, 0);
     } catch (cause) {
       if (signal.aborted) return;

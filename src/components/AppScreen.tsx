@@ -46,7 +46,9 @@ function Header() {
   const { t } = useLanguage();
   return (
     <header className="flex flex-wrap items-center justify-between gap-2">
-      <p className="text-lg font-bold text-leaf">ArjiMitra</p>
+      <Link href="/home" className="inline-flex min-h-12 items-center text-lg font-bold text-leaf">
+        ArjiMitra
+      </Link>
       <Link href="/" className="inline-flex min-h-12 items-center gap-2 font-semibold text-leaf underline">
         <GlobeIcon />
         {t("changeLanguage")}

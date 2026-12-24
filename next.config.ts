@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Files the PDF route reads from disk, which the build cannot see by itself.
+  outputFileTracingIncludes: { "/api/letter/pdf": ["assets/fonts/*", "node_modules/@sparticuz/chromium/bin/**"] },
   async headers() {
     return [
       {

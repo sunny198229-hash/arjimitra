@@ -11,7 +11,8 @@ export function apiRoute(handler: (request: Request) => Promise<unknown>, perMin
       if (request.headers.get("sec-fetch-site") === "cross-site") return Response.json({ error: "service" }, { status: 403 });
       const visitor = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
       if (!allow(visitor)) throw new AppError("too_many_requests");
-      return Response.json(await handler(request), { headers: { "Cache-Control": "no-store" } });
+      const result = await handler(request);
+      return result instanceof Response ? result : Response.json(result, { headers: { "Cache-Control": "no-store" } });
     } catch (error) {
       if (error instanceof AppError) return Response.json({ error: error.code }, { status: error.httpStatus });
       if (error instanceof z.ZodError || error instanceof SyntaxError) return Response.json({ error: "service" }, { status: 400 });

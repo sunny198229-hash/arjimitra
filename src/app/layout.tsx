@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import { SessionProvider } from "@/components/SessionProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,7 +17,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en-IN" dir="ltr" suppressHydrationWarning>
       <body>
         <LanguageProvider>
-          <main className="mx-auto min-h-dvh w-full max-w-md px-4 pt-5 pb-10">{children}</main>
+          <SessionProvider>
+            <main className="mx-auto min-h-dvh w-full max-w-md px-4 pt-5 pb-10">{children}</main>
+          </SessionProvider>
         </LanguageProvider>
       </body>
     </html>

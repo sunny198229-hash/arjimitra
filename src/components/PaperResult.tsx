@@ -1,24 +1,29 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { LanguageCode } from "@/config/languages";
 import { askAboutPaper, toErrorCode, type ExplainedPaper } from "@/lib/browser-api";
 import type { ErrorCode } from "@/lib/errors";
 import type { Fact, PaperAnswer } from "@/lib/paper";
+import { splitSentences } from "@/lib/split-text";
 import { ErrorMessage } from "./AppScreen";
+import { PenIcon } from "./icons";
 import { useLanguage, type MessageKey } from "./LanguageProvider";
 import { ListenButton } from "./ListenButton";
+import { useSession } from "./SessionProvider";
 import { useSpeech } from "./SpeechProvider";
 import { VoiceInput } from "./VoiceInput";
 
-type Turn = PaperAnswer & { question: string };
 type Props = { paper: ExplainedPaper; language: LanguageCode; onAnother: () => void };
 
 export function PaperResult({ paper, language, onAnother }: Props) {
   const { t } = useLanguage();
   const speech = useSpeech();
   const { explanation: e, lines, partial } = paper;
-  const [turns, setTurns] = useState<Turn[]>([]);
+  const session = useSession();
+  const router = useRouter();
+  const turns = session.paper?.turns ?? [];
   const [asking, setAsking] = useState<string | null>(null);
   const [error, setError] = useState<ErrorCode | null>(null);
 
@@ -33,6 +38,7 @@ export function PaperResult({ paper, language, onAnother }: Props) {
       say("lastDate", e.lastDate?.text),
       say("amount", e.amount?.text),
       ...(e.next.length ? [say("whatNext", e.next.join("\n"))] : []),
+      ...(e.scam.length ? [] : [t("replyOffer")]),
     ].join("\n");
   }, [e, partial, t]);
 
@@ -56,13 +62,24 @@ export function PaperResult({ paper, language, onAnother }: Props) {
     try {
       const history = turns.slice(-3).map(({ question, answer }) => ({ question, answer }));
       const answer = await askAboutPaper(lines, question, history, language);
-      setTurns((all) => [...all, { question, ...answer }]);
+      session.update({ paper: { result: paper, language, turns: [...turns, { question, ...answer }] } });
       speech.speak(answerText(answer));
     } catch (cause) {
       setError(toErrorCode(cause));
     } finally {
       setAsking(null);
     }
+  }
+
+  function writeReply() {
+    speech.stop();
+    // What they told us goes into the letter ("I have paid"). What they only asked does not ("When is the last date?").
+    const said = turns
+      .map((turn) => splitSentences(turn.question).filter((sentence) => !/[?\u061f]$/.test(sentence)).join(" "))
+      .filter(Boolean)
+      .map((answer) => ({ question: "Said while asking about the paper", answer }));
+    session.update({ letterStart: { paper: lines, said: said.slice(-8) } });
+    router.push("/letter");
   }
 
   return (
@@ -143,6 +160,18 @@ export function PaperResult({ paper, language, onAnother }: Props) {
         />
         <ErrorMessage code={error} />
       </section>
+
+      {/* Nobody should be helped to answer a likely scam. */}
+      {e.scam.length === 0 && (
+        <section className="mt-8 rounded-xl border-2 border-leaf bg-white p-4">
+          <h2 className="text-2xl font-bold">{t("replyOffer")}</h2>
+          <p className="mt-1 text-lg">{t("replyOfferNote")}</p>
+          <button type="button" onClick={writeReply} className="mt-4 flex min-h-16 w-full items-center justify-center gap-3 rounded-xl bg-leaf px-4 text-xl font-bold text-white active:bg-leaf-dark">
+            <PenIcon />
+            {t("writeLetter")}
+          </button>
+        </section>
+      )}
 
       <button type="button" onClick={onAnother} className="mt-8 min-h-14 w-full rounded-xl border-2 border-leaf bg-white text-lg font-bold text-leaf active:bg-counter">
         {t("anotherPaper")}

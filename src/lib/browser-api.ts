@@ -1,8 +1,9 @@
 import type { LanguageCode } from "@/config/languages";
 import { AppError, isErrorCode, type ErrorCode } from "./errors";
+import type { Letter, LetterFact, Said } from "./letter";
 import type { Explanation, PaperAnswer } from "./paper";
 
-async function post<T>(path: string, body: FormData | object, timeoutMs: number, signal?: AbortSignal): Promise<T> {
+async function send<T>(path: string, body: FormData | object, timeoutMs: number, read: (response: Response) => Promise<T>, signal?: AbortSignal): Promise<T> {
   if (!navigator.onLine) throw new AppError("offline");
   const isForm = body instanceof FormData;
   const timeout = AbortSignal.timeout(timeoutMs);
@@ -14,8 +15,8 @@ async function post<T>(path: string, body: FormData | object, timeoutMs: number,
       body: isForm ? body : JSON.stringify(body),
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
-    const data = (await response.json()) as T & { error?: unknown };
-    if (response.ok) return data;
+    if (response.ok) return await read(response);
+    const data = (await response.json()) as { error?: unknown };
     throw new AppError(isErrorCode(data.error) ? data.error : "service");
   } catch (error) {
     if (error instanceof AppError || signal?.aborted) throw error;
@@ -24,6 +25,9 @@ async function post<T>(path: string, body: FormData | object, timeoutMs: number,
     throw new AppError(error instanceof TypeError ? "offline" : "service");
   }
 }
+
+const post = <T>(path: string, body: FormData | object, timeoutMs: number, signal?: AbortSignal) =>
+  send(path, body, timeoutMs, (response) => response.json() as Promise<T>, signal);
 
 export async function transcribeClip(audio: Blob, language: LanguageCode): Promise<string> {
   const form = new FormData();
@@ -75,6 +79,28 @@ export async function askAboutPaper(
   language: LanguageCode,
 ): Promise<PaperAnswer> {
   return post<PaperAnswer>("/api/paper/ask", { lines, question, history, language }, 120_000);
+}
+
+/** Which part of the app the person needs, from what they said. */
+export async function chooseTask(text: string, language: LanguageCode): Promise<"paper" | "letter" | "unclear"> {
+  return (await post<{ task: "paper" | "letter" | "unclear" }>("/api/start", { text, language }, 60_000)).task;
+}
+
+export type LetterFacts = { paper: string[]; said: Said[]; language: LanguageCode };
+export type LetterPlan = { purposeClear: boolean; missing: LetterFact[] };
+/** The letter in English for changing it, in the office's language, and in the person's own. */
+export type WrittenLetter = { letter: Letter; office: Letter; own: Letter };
+
+export async function planLetter(facts: LetterFacts): Promise<LetterPlan> {
+  return post<LetterPlan>("/api/letter/plan", facts, 120_000);
+}
+
+export async function writeLetter(facts: LetterFacts, officeLanguage: LanguageCode, letter: Letter | null, rewrite: boolean): Promise<WrittenLetter> {
+  return post<WrittenLetter>("/api/letter/write", { ...facts, officeLanguage, letter, rewrite }, 120_000);
+}
+
+export async function letterPdf(letter: Letter, language: LanguageCode): Promise<Blob> {
+  return send("/api/letter/pdf", { letter, language }, 60_000, (response) => response.blob());
 }
 
 export function toErrorCode(error: unknown): ErrorCode {
