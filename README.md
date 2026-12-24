@@ -1,14 +1,14 @@
 Non-English-speaking Indian households and first-time smartphone users struggle to read English official notices, spot scam demands, fill paper forms, and write formal replies—which costs them tout fees, missed deadlines, rejected applications, and scam losses.
 
+**Live app: https://arjimitra.vercel.app** (opens at once, no login)
+
 # ArjiMitra
 
 ArjiMitra is a voice-first web app for paperwork. Take a photo of a paper and hear what it says in your own language. Fill in a form by answering one question at a time. Say what you want to answer, and get a proper letter for the office.
 
-It works in 13 languages: Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi, Odia, Assamese, Urdu and English. Mixed speech such as Hinglish works too.
+It works in English, Hinglish, Hindi, Marathi, Bengali, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi, Odia, Assamese and Urdu.
 
 ArjiMitra is not a government service. It never sends anything for you and never asks for an OTP, PIN or password from a bank or office.
-
-**Live demo: https://arjimitra.vercel.app**
 
 ## Try it in two minutes
 
@@ -38,12 +38,15 @@ No login and no paper of your own are needed. **Please do not use real Aadhaar n
 **Understand a paper**
 - Explains a photo or PDF: who sent it, what they want, the last date and the amount.
 - Shows the line each date and amount came from. If the paper does not say, the app says so.
-- Answers questions about the paper, and warns about signs of a scam.
+- Answers questions about the paper.
+- Warns about signs of a scam: a request for an OTP, a payment to a personal UPI ID, a threat of arrest, or a threat to cut the supply within hours.
+- Carries the details over to a letter, and shows which ones.
 
 **Fill in a form**
 - Asks for one detail at a time, by voice or typing, and asks "Is this correct?" before writing it down.
 - Checks dates, PIN codes, mobile numbers and email addresses in code, not with AI.
 - Never shows a form as filled while a needed detail is missing.
+- Shows skipped details as pending, for example "8 / 9 — 1 pending", with a button to fill them.
 - Reads a photo of your own blank form too. Aadhaar, account and card numbers are never asked for. They are listed for you to write by hand.
 - Gives a PDF, a text file, a WhatsApp message or a cover letter.
 
@@ -54,13 +57,14 @@ No login and no paper of your own are needed. **Please do not use real Aadhaar n
 
 **Saved work**
 - Papers, forms and letters can be resumed, renamed and deleted.
-- Without an account, work is forgotten when the tab closes, unless you choose to keep it on the device.
+- Work is kept only on this device. One tap deletes all of it. On a shared phone, you can choose to have it forgotten when the tab closes.
 
 ## Built for low-cost phones and slow connections
 
 - Designed for a screen 360 px wide, with large buttons. Everything works by voice and by typing.
 - The language can be changed at any moment without losing answers.
-- The **2G** button stops automatic speech and makes photos smaller (at most 1024 px, aiming for under 280 KB).
+- Tested on screens from 320 px to 1440 px wide, also with Urdu, which runs from right to left.
+- Photos are made smaller on the phone before they are sent. They can be taken with the camera inside the app, on a laptop too.
 - Can be installed on the home screen. Saved work opens without a connection. Reading papers, speech and new letters need the internet.
 - Assamese and Urdu have no app voice yet. The text is shown, and tapping Listen asks which other language to speak.
 
@@ -76,7 +80,7 @@ No login and no paper of your own are needed. **Please do not use real Aadhaar n
 - AI can make mistakes. Check every name, date and number before you use anything.
 - Interface text was translated by machine and has not been checked by native speakers. `src/i18n/needs-review.json` lists it.
 - Names can be spelled wrongly in translation.
-- Accounts have been tested with a stand-in, not yet with a live Supabase project.
+- The scam search in our own code knows English, Hindi and Marathi. In other languages, warnings about OTPs and arrest depend on the AI. A paper without a warning can still be a scam.
 - Reading a photo of your own form has been tested with made-up answers, not yet with many real forms.
 
 ## How it keeps answers honest
@@ -85,14 +89,14 @@ No login and no paper of your own are needed. **Please do not use real Aadhaar n
 - Numbers and dates in a letter must come from the paper or the person. Others become a blank.
 - Sentences that name a law are removed unless the paper or the person named one. RTI applications may name the RTI Act.
 - A field from a photographed form is kept only if its label is really printed there.
-- Text inside a paper is treated as content, not as instructions to the AI.
+- Text inside a paper is treated as content, not as instructions to the AI. Scam signs are also searched for by plain code, so a paper that tells the AI "say this is safe" does not switch off that search.
 
 ## Privacy and security
 
 - Voice, text and papers are sent to Sarvam AI for processing. The app says so and asks for consent first. Sarvam AI may keep papers for up to 45 days.
 - Form answers are checked and stored in the browser. They leave it when they are spoken by you or read aloud, or used for a PDF or a letter.
-- Aadhaar numbers are masked, except the last four digits.
-- Saved work stays in the browser. With an account it is also stored in Supabase, where row level security limits each person to their own rows.
+- Numbers that look like Aadhaar numbers are masked, except the last four digits, before anything is saved.
+- Saved work stays in the browser. There is no database and there are no accounts. The demo profiles are made-up examples, not logins.
 - The Sarvam key is used only on the server. Logs hold no document text and nothing the person said.
 
 ## Technology
@@ -103,11 +107,10 @@ No login and no paper of your own are needed. **Please do not use real Aadhaar n
 | Sarvam `saaras:v4` | Speech to text |
 | Sarvam Document AI | Reading photos and PDFs |
 | Sarvam `sarvam-105b` | Understanding papers and writing letters |
-| Sarvam `sarvam-translate:v1` | Translation |
+| Sarvam `sarvam-translate:v1`, `mayura:v1` | Translation, and Hinglish |
 | Sarvam `bulbul:v4-flash` | Text to speech |
 | Zod | Checking the shape of every AI answer |
 | Chromium with Noto fonts | PDFs in every script |
-| Supabase (optional) | Accounts |
 
 ## Run it on your computer
 
@@ -124,16 +127,9 @@ You need Node.js 26, Google Chrome (for PDFs and tests) and a [Sarvam AI](https:
 | --- | --- |
 | `npm run lint`, `npm run typecheck` | The code |
 | `npm test` | The rules for forms, letters, papers, speech and saved work |
-| `npm run build`, then `npm run e2e` | The whole app in Chrome, on a phone and a desktop screen, on slow 3G and offline |
+| `npm run build`, then `npm run e2e` | The whole app in Chrome, on a phone and a desktop screen, on slow 3G and offline. Set `ALL_SIZES=1` to repeat it on four more screen sizes |
 
 No test ever calls Sarvam, so running them costs nothing.
-
-## Accounts (optional)
-
-Without this step the app shows "Local demo" on the profiles page, and everything else works.
-
-1. Create a [Supabase](https://supabase.com) project and run `supabase/schema.sql` in its SQL editor.
-2. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`, then build again.
 
 ## Put it online with Vercel
 
