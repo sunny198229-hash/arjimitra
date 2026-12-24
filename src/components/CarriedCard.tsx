@@ -20,7 +20,7 @@ export function CarriedCard({ facts, onClear }: { facts: Carried; onClear?: () =
             facts[name] && (
               <div key={name} data-fact={name}>
                 <dt className="text-sm font-semibold text-muted">{t(LABELS[name])}</dt>
-                <dd dir="auto" className="font-semibold break-words">
+                <dd dir="auto" translate="no" className="font-semibold break-words">
                   {facts[name]}
                 </dd>
               </div>

@@ -1,6 +1,7 @@
 import type { LanguageCode } from "../config/languages";
 import { maskAadhaar, toAsciiDigits } from "./aadhaar";
 import { digitsFromWords } from "./letter";
+import { containsMarkupOrCode } from "./validators";
 
 export const FIELD_KINDS = ["text", "date", "pin", "mobile", "email", "number", "choice"] as const;
 export type FieldKind = (typeof FIELD_KINDS)[number];
@@ -19,7 +20,7 @@ export type FormField = {
   past?: boolean;
 };
 
-export type FormProblem = "empty" | "date" | "pin" | "mobile" | "email" | "number" | "choice";
+export type FormProblem = "empty" | "markup" | "date" | "pin" | "mobile" | "email" | "number" | "choice";
 export type Cleaned = { value: string; masked: boolean } | { problem: FormProblem };
 
 export const MAX_VALUE_CHARS = 200;
@@ -29,6 +30,8 @@ export function cleanAnswer(field: FormField, input: string, today: Date = new D
   const text = input.replace(/\s+/g, " ").trim().slice(0, MAX_VALUE_CHARS).replace(/[\uD800-\uDBFF]$/, "");
   // Only signs or emoji are not an answer to any question on a form.
   if (!/[\p{L}\p{N}]/u.test(text)) return { problem: "empty" };
+  // The whole answer counts, also the part that would be cut off.
+  if (containsMarkupOrCode(input)) return { problem: "markup" };
   const digits = toAsciiDigits(digitsFromWords(text)).replace(/\D/g, "");
   const done = (value: string | null, problem: FormProblem): Cleaned => (value ? { value, masked: false } : { problem });
   switch (field.kind) {
@@ -130,16 +133,13 @@ export type FormProgress = {
   total: number;
   /** Required fields without a value */
   pending: FormField[];
-  /** Those of them the person has already been asked about */
-  skipped: FormField[];
   state: "started" | "pending" | "complete";
 };
 
-/** `visited` holds the fields already answered or skipped. A form is complete only when every required field has a value. */
+/** `visited` holds the fields already answered or skipped. A form is complete exactly when every required field has a value. */
 export function formProgress(fields: FormField[], values: FormValues, visited: readonly string[]): FormProgress {
-  const filled = fields.filter((field) => values[field.id]).length;
-  const pending = fields.filter((field) => !field.optional && !values[field.id]);
-  const seenAll = fields.every((field) => values[field.id] || visited.includes(field.id));
-  const skipped = pending.filter((field) => visited.includes(field.id));
-  return { filled, total: fields.length, pending, skipped, state: pending.length === 0 && seenAll ? "complete" : seenAll ? "pending" : "started" };
+  const has = (field: FormField) => Boolean(values[field.id]?.trim());
+  const pending = fields.filter((field) => !field.optional && !has(field));
+  const seenAll = fields.every((field) => has(field) || visited.includes(field.id));
+  return { filled: fields.filter(has).length, total: fields.length, pending, state: pending.length === 0 ? "complete" : seenAll ? "pending" : "started" };
 }

@@ -32,9 +32,12 @@ test("hostile answers never crash, run, or leak anything", async ({ page }) => {
   }
   await say(page, "😂😂😂");
   await expect(page.getByText("Please say or type an answer.")).toBeVisible();
-  await say(page, "<script>alert(1)</script><img src=x onerror=alert(2)>");
-  await expect(page.locator("[data-confirm]")).toContainText("<script>alert(1)</script>");
-  await page.getByRole("button", { name: /No, change/ }).click();
+  for (const code of ["<script>alert(1)</script>", "<img src=x onerror=alert(1)>", "'; DROP TABLE forms; --"]) {
+    await say(page, code);
+    await expect(page.getByText("Please write a normal answer without symbols like < or >.")).toBeVisible();
+    await expect(page.locator("[data-confirm]")).toHaveCount(0);
+    await expect(page.locator("[data-paper]")).not.toContainText(code);
+  }
   await say(page, "x".repeat(500));
   await expect(page.locator("[data-confirm]")).toBeVisible();
   await fits(page);
@@ -70,8 +73,8 @@ test("a confirmed answer lights up on the form, and every language keeps it", as
   await expect(page.locator("[data-confirm]")).toContainText("01/05/2006");
   await yes(page);
   await page.getByRole("button", { name: "Skip" }).click();
-  await expect(page.locator("[data-badge=pending]:visible").first()).toContainText("3 / 10 — 1 pending");
-  await expect(page.getByText("FILLED ✓")).toHaveCount(0);
+  await expect(page.locator("[data-badge=pending]:visible")).toHaveCount(0);
+  await expect(page.locator("[data-stamp]")).toHaveCount(0);
   await expect(page).toHaveURL(/step=5&tab=clerk/);
 
   for (const [code, dir] of [["hinglish", "ltr"], ["mr-IN", "ltr"], ["ur-IN", "rtl"], ["en-IN", "ltr"]] as const) {
@@ -146,4 +149,39 @@ test("renaming can be cancelled, and damaged saved work does not stop the app", 
   });
   await page.goto("/");
   await expect(page.locator("main h1")).toHaveText("What do you need help with?");
+});
+
+test("skipped details are all counted, named, and one tap away", async ({ page }) => {
+  await open(page, "/");
+  await openForm(page, "scholarship");
+  await fill(page, "Ramesh Patil");
+  await fill(page, "1 May 2006");
+  for (let step = 3; step <= 10; step++) {
+    await expect(page).toHaveURL(new RegExp(`step=${step}&`));
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
+  }
+  const summary = page.locator("[data-pending]");
+  await expect(summary.locator("[data-badge=pending]")).toContainText("2 / 10 — 8 pending");
+  await expect(summary.locator("li")).toHaveCount(8);
+  await expect(summary).toContainText("College or institute");
+  await expect(page.locator("[data-stamp]")).toHaveCount(0);
+  await summary.getByRole("button", { name: "Fill next pending" }).click();
+  await expect(page.locator("[data-question=college]")).toBeVisible();
+});
+
+test("the short thank-you follows the language and does not stay", async ({ page }) => {
+  await open(page, "/");
+  await openForm(page, "bank");
+  await fill(page, "Ramesh Patil");
+  const thanks = page.locator("[data-thanks]");
+  await expect(thanks).toBeVisible();
+  await page.locator("header select").selectOption("hi-IN");
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi-IN");
+  if (await thanks.isVisible()) expect(await thanks.innerText()).toMatch(/[\u0900-\u097F]/);
+  await expect(thanks).toHaveCount(0, { timeout: 3000 });
+  await page.locator("header select").selectOption("en-IN");
+  await fill(page, "Suresh Patil");
+  await expect(thanks).toBeVisible();
+  await page.getByRole("button", { name: /^Next/ }).click();
+  await expect(thanks).toHaveCount(0, { timeout: 500 });
 });

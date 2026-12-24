@@ -227,7 +227,7 @@ function Source({ text }: { text: string }) {
   return (
     <figure className="mt-2 border-s-4 border-marigold ps-3">
       <figcaption className="text-base text-muted">{t("writtenInPaper")}</figcaption>
-      <blockquote dir="auto" className="text-lg break-words">
+      <blockquote dir="auto" translate="no" className="text-lg break-words">
         {text}
       </blockquote>
     </figure>

@@ -38,7 +38,7 @@ function Profiles() {
         {DEMO_PROFILE_IDS.map((id) => (
           <li key={id}>
             <button type="button" data-profile={id} aria-pressed={current === id} onClick={() => void open(id)} className={card}>
-              <span className="block text-xl font-bold text-leaf">{DEMO_PROFILES[id].name}</span>
+              <span translate="no" className="block text-xl font-bold text-leaf">{DEMO_PROFILES[id].name}</span>
               <span className="block text-muted">{t(`profile_${id}`)}</span>
             </button>
           </li>

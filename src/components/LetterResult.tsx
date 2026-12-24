@@ -133,7 +133,7 @@ const plain = (blank: string) => blank.replace(/[[\]]/g, "");
 
 function LetterView({ letter, language }: { letter: Letter; language: LanguageCode }) {
   return (
-    <article lang={langTag(language)} dir={getLanguage(language).dir} className="rounded-xl border border-line bg-white p-4 text-lg break-words shadow-sm whitespace-pre-line">
+    <article lang={langTag(language)} dir={getLanguage(language).dir} translate="no" className="rounded-xl border border-line bg-white p-4 text-lg break-words shadow-sm whitespace-pre-line">
       {letterText(letter)
         .split(/(\[[^\]]+\])/)
         .map((part, i) => (i % 2 ? <mark key={i} className="bg-marigold px-1 font-semibold text-ink">{part}</mark> : part))}

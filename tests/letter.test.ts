@@ -20,7 +20,9 @@ import {
   withoutInventedLaw,
   type Letter,
   type LetterFact, signWithNameInBody } from "@/lib/letter";
+import { LANGUAGE_CODES } from "@/config/languages";
 import { letterHtml } from "@/lib/letter-pdf";
+import { dateIn } from "@/lib/sarvam/letter";
 
 vi.mock("server-only", () => ({}));
 
@@ -183,5 +185,19 @@ describe("signWithNameInBody", () => {
     [["R. Patil"], "My name is Ramesh Patil.", ["R. Patil"]],
   ])("%j + %s", (sender, body, signed) => {
     expect(signWithNameInBody(sender, [body])).toEqual(signed);
+  });
+});
+
+describe("the date of a letter", () => {
+  it.each([
+    ["en-IN", "25 December 2026"],
+    ["hi-IN", "25 दिसंबर 2026"],
+    ["mr-IN", "25 डिसेंबर 2026"],
+    ["bn-IN", "25 ডিসেম্বর 2026"],
+    ["ur-IN", "25 دسمبر 2026"],
+  ] as const)("is written the way %s writes it", (language, text) => expect(dateIn("25 December 2026", language)).toBe(text));
+  it("is written in every language, and never lost", () => {
+    for (const code of LANGUAGE_CODES) expect(dateIn("1 January 2027", code)).toMatch(/^1 .+ 2027$/);
+    expect(dateIn("[date]", "hi-IN")).toBe("[date]");
   });
 });

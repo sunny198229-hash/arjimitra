@@ -14,7 +14,7 @@ import type { FormData, SavedSession } from "@/lib/storage/session-store";
 import { ErrorMessage } from "./AppScreen";
 import { ExportButtons } from "./ExportButtons";
 import { FormSheet } from "./FormSheet";
-import { HelpIcon, PenIcon } from "./icons";
+import { Emoji, HelpIcon } from "./icons";
 import { useLanguage, type MessageKey } from "./LanguageProvider";
 import { ListenButton } from "./ListenButton";
 import { PendingBadge } from "./PendingBadge";
@@ -50,7 +50,9 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
   const [draft, setDraft] = useState<{ value: string; masked: boolean } | null>(null);
   const [problem, setProblem] = useState<FormProblem | null>(null);
   const [error, setError] = useState<ErrorCode | null>(null);
-  const [flash, setFlash] = useState<{ id: string; turn: number; thanks: string } | null>(null);
+  const [flash, setFlash] = useState<{ id: string; turn: number } | null>(null);
+  /** Which short thank-you shows. Kept as a number, so that it follows a change of language. */
+  const [ack, setAck] = useState<1 | 2 | 3 | null>(null);
   const [asking, setAsking] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -75,8 +77,15 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
     if (!savedWork().save({ id: saved.id, title: saved.title, language, data: next })) setError("service");
   }
 
+  useEffect(() => {
+    if (!ack) return;
+    const timer = setTimeout(() => setAck(null), 2200);
+    return () => clearTimeout(timer);
+  }, [ack, step]);
+
   function go(nextStep: number, change: Partial<FormData> = {}) {
     speech.stop();
+    setAck(null);
     setDraft(null);
     setProblem(null);
     setError(null);
@@ -134,9 +143,11 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
     const filled = { ...values, [field.id]: draft.value };
     const seen = [...new Set([...visited, field.id])];
     // A different short thank-you each time, so that it does not sound like a machine.
-    thanks.current = t(`ack_${((Object.keys(filled).length % 3) + 1) as 1 | 2 | 3}`);
-    setFlash({ id: field.id, turn: Date.now(), thanks: thanks.current });
+    const nextAck = ((Object.keys(filled).length % 3) + 1) as 1 | 2 | 3;
+    thanks.current = t(`ack_${nextAck}`);
+    setFlash({ id: field.id, turn: Date.now() });
     go(after(step - 1, seen, filled), { values: filled, visited: seen });
+    setAck(nextAck);
   }
 
   function change() {
@@ -187,7 +198,7 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
   const mini = form.fields.find((f) => f.id === flash?.id) ?? field;
 
   return (
-    <div className="lg:grid lg:h-[calc(100dvh-3.5rem)] lg:grid-cols-[46fr_54fr]">
+    <div className="wrap-anywhere lg:grid lg:h-[calc(100dvh-3.5rem)] lg:grid-cols-[46fr_54fr]">
       <nav className="no-print sticky top-14 z-10 grid grid-cols-2 gap-1 border-b border-line bg-counter p-2 lg:hidden">
         {(["clerk", "form"] as const).map((name) => (
           <button
@@ -205,8 +216,8 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
 
       <section className={`no-print bg-counter px-4 pt-4 pb-20 lg:block lg:overflow-y-auto lg:px-8 lg:pb-10 ${tab === "clerk" ? "" : "hidden"}`}>
         <div className="mx-auto max-w-lg">
-          <div className="flex items-center justify-between gap-2">
-            <button type="button" disabled={step === 1} onClick={() => go(step - 1)} className="min-h-12 min-w-14 rounded-lg px-2 font-bold text-leaf disabled:text-muted">
+          <div className="flex items-center justify-between gap-1 text-sm min-[360px]:text-base sm:gap-2 sm:text-lg">
+            <button type="button" disabled={step === 1} onClick={() => go(step - 1)} className="min-h-12 min-w-14 rounded-lg px-1 font-bold text-leaf disabled:text-stone-400 sm:px-2">
               <span aria-hidden="true" className="rtl:hidden">← </span>
               {t("previous")}
             </button>
@@ -216,30 +227,24 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
               </span>{" "}
               {t("filled")}
             </p>
-            <button type="button" disabled={step === total + 1} onClick={() => go(step + 1)} className="min-h-12 min-w-14 rounded-lg px-2 font-bold text-leaf disabled:text-muted">
+            <button type="button" disabled={step === total + 1} onClick={() => go(step + 1)} className="min-h-12 min-w-14 rounded-lg px-1 font-bold text-leaf disabled:text-stone-400 sm:px-2">
               {t("next")}
               <span aria-hidden="true" className="rtl:hidden"> →</span>
             </button>
           </div>
-          <div className="mt-1 h-2 overflow-hidden rounded-full bg-[#E8E4DC]">
-            <div className="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-600 transition-all duration-500 ease-out" style={{ width: `${(progress.filled / total) * 100}%` }} />
+          <div className="mt-1 h-2 overflow-hidden rounded-full bg-line">
+            <div className="h-full rounded-full bg-gradient-to-r from-marigold to-emerald-600 transition-all duration-500 ease-out" style={{ width: `${(progress.filled / total) * 100}%` }} />
           </div>
-
-          {field && progress.skipped.length > 0 && (
-            <div className="mt-3 flex justify-center">
-              <PendingBadge progress={progress} onFill={() => go(form.fields.indexOf(progress.skipped[0]!) + 1)} />
-            </div>
-          )}
 
           {asking ? (
             <section className="mt-5">
               <h1 className="text-2xl font-bold">{t("askForm")}</h1>
               {turns.map((turn, i) => (
-                <article key={i} className="mt-4 rounded-xl border border-line bg-white p-4">
-                  <p dir="auto" className="font-semibold text-muted">
+                <article key={i} className="mt-4 rounded-xl border border-line bg-white p-4 shadow-sm">
+                  <p dir="auto" className="ms-auto w-fit max-w-[85%] rounded-2xl rounded-ee-sm bg-leaf px-4 py-2 break-words text-white">
                     {turn.question}
                   </p>
-                  <p className="mt-2 text-xl whitespace-pre-line">{answerText(turn)}</p>
+                  <p className="mt-3 text-xl whitespace-pre-line">{answerText(turn)}</p>
                   {turn.sources.map((source) => (
                     <blockquote key={source} dir="auto" className="mt-2 border-s-4 border-marigold ps-3">
                       {source}
@@ -266,10 +271,10 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
             </section>
           ) : field ? (
             <section className="mt-5">
-              {step === 1 && !values[field.id] && data.sample && <p className="mb-4 rounded-xl border border-marigold bg-white p-3 text-base">{t("formDemoNote")}</p>}
-              {flash && !draft && !problem && (
-                <p key={flash.turn} data-thanks className="text-base font-semibold text-emerald-800">
-                  ✓ {flash.thanks}
+              {step === 1 && !values[field.id] && data.sample && <p className="mb-4 rounded-xl border border-amber-500 bg-amber-50 p-3 text-base text-amber-700">{t("formDemoNote")}</p>}
+              {ack && !draft && !problem && (
+                <p data-thanks className="ink-settle text-base font-semibold text-emerald-700">
+                  ✓ {t(`ack_${ack}`)}
                 </p>
               )}
               <h1 data-question={field.id} className="text-xl leading-snug font-bold sm:text-2xl">
@@ -283,7 +288,7 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
                 {problem && <p className="mt-4 rounded-xl border-2 border-alert bg-white p-4 text-lg font-semibold text-alert">{t(`form_problem_${problem}`)}</p>}
                 {draft && (
                   <div className="mt-4 rounded-xl border-2 border-leaf bg-white p-4" data-confirm>
-                    <p dir="auto" className="text-2xl font-bold break-words">
+                    <p dir="auto" translate="no" className="text-2xl font-bold break-words">
                       {optionText(draft.value)}
                     </p>
                     {draft.masked && <p className="mt-2 text-base">{t("maskedNote")}</p>}
@@ -333,12 +338,12 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
           ) : (
             <section className="mt-6">
               {progress.state === "complete" ? (
-                <h1 className="rounded-xl border-2 border-emerald-700 bg-white p-4 text-2xl font-bold text-emerald-800">✓ {t("allComplete")}</h1>
+                <h1 className="rounded-xl border-2 border-emerald-700 bg-white p-4 text-2xl font-bold text-emerald-700">✓ {t("allComplete")}</h1>
               ) : (
-                <div className="rounded-xl border-2 border-marigold bg-amber-50 p-4" data-pending>
-                  <h1 className="text-2xl font-bold">⚠ {t("stillMissing")}</h1>
+                <div className="rounded-xl border-2 border-amber-500 bg-amber-50 p-4" data-pending>
+                  <h1 className="text-2xl font-bold text-amber-700">⚠ {t("stillMissing")}</h1>
                   <div className="mt-2">
-                    <PendingBadge progress={progress} />
+                    <PendingBadge progress={progress} onFill={() => go(form.fields.indexOf(progress.pending[0]!) + 1)} />
                   </div>
                   <ul className="mt-3 space-y-2">
                     {progress.pending.map((f) => (
@@ -356,7 +361,7 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
                 {/* Without our server the phone can still make the PDF itself, from the print page. */}
                 <ExportButtons withText text={formText(form, values)} message={formMessage(form, values)} fileName="arjimitra-form" makePdf={makePdf} onPdfError={() => window.print()} />
                 <button type="button" onClick={coverLetter} className={PLAIN}>
-                  <PenIcon />
+                  <Emoji>✉️</Emoji>
                   {t("writeLetter")}
                 </button>
               </div>
@@ -375,13 +380,13 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
           className={`no-print fixed inset-x-0 bottom-0 z-10 flex min-h-12 items-center gap-2 border-t border-line bg-white px-4 pb-[env(safe-area-inset-bottom)] text-base lg:hidden ${flash ? "field-flash" : ""}`}
         >
           <span className="min-w-0 truncate text-muted">{labelOf(mini)}</span>
-          <bdi className="max-w-[60%] shrink-0 truncate font-bold">{optionText(values[mini.id] ?? "…")}</bdi>
+          <bdi translate="no" className="max-w-[60%] shrink-0 truncate font-bold">{optionText(values[mini.id] ?? "…")}</bdi>
           {values[mini.id] && <span className="text-emerald-700">✓</span>}
         </button>
       )}
 
-      <section className={`print-area border-line bg-[#F4EFE6] p-3 pb-10 lg:block lg:overflow-y-auto lg:border-s lg:p-8 ${tab === "form" ? "" : "hidden"}`}>
-        <FormSheet form={form} subtitle={subtitle} labelOf={labelOf} values={values} progress={progress} active={field?.id ?? null} flash={flash} language={language} onEdit={(index) => go(index + 1)} />
+      <section className={`print-area border-line bg-parchment p-3 pb-10 lg:block lg:overflow-y-auto lg:border-s lg:p-8 ${tab === "form" ? "" : "hidden"}`}>
+        <FormSheet form={form} subtitle={subtitle} labelOf={labelOf} values={values} progress={progress} atEnd={!field} active={field?.id ?? null} flash={flash} language={language} onEdit={(index) => go(index + 1)} />
       </section>
     </div>
   );

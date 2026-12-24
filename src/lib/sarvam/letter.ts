@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import english from "../../i18n/messages/en-IN.json";
 import type { LanguageCode } from "../../config/languages";
-import { getLanguage } from "../../config/languages";
+import { getLanguage, langTag } from "../../config/languages";
 import {
   blankUnknownNumbers,
   digitsFromWords,
@@ -201,6 +201,7 @@ export async function translateLetter(letter: Letter, to: LanguageCode): Promise
     }),
   );
   const result = mapLetter(letter, (_text, i) => checked[i]!);
+  result.date = dateIn(letter.date, to);
   if (letter.greeting !== english.letterGreeting) return result;
   // The same words every time, so a native speaker can check them once.
   const messages = (await import(`../../i18n/messages/${to}.json`)) as { default: typeof english };
@@ -248,6 +249,14 @@ function material(paper: string[], english: Said[], code: LanguageCode, said: Sa
     `What the person said:\n${words.join("\n") || "Nothing yet."}`,
     `Today is ${days.today}. Yesterday was ${days.yesterday}. Tomorrow is ${days.tomorrow}.`,
   ].join("\n\n");
+}
+
+/** The date of a letter as people write it in that language. Digits stay as offices use them. */
+export function dateIn(english: string, to: LanguageCode): string {
+  const day = new Date(`${english} UTC`);
+  if (Number.isNaN(day.getTime())) return english;
+  const parts = new Intl.DateTimeFormat([`${langTag(to)}-u-nu-latn`, "en-GB"], { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).formatToParts(day);
+  return ["day", "month", "year"].map((type) => parts.find((part) => part.type === type)!.value).join(" ");
 }
 
 function daysAround(now: Date) {

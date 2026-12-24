@@ -53,7 +53,7 @@ function History({ language }: { language: LanguageCode }) {
       </h1>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 rounded-xl border border-line bg-white px-4 py-2">
         <p data-active-profile>
-          {t("activeProfile")}: <strong>{profile ? DEMO_PROFILES[profile].name : t("guest")}</strong>
+          {t("activeProfile")}: <strong translate="no">{profile ? DEMO_PROFILES[profile].name : t("guest")}</strong>
         </p>
         <Link href="/login" className={`inline-flex items-center ${LINK}`}>
           {t("switchProfile")}
@@ -94,7 +94,7 @@ function History({ language }: { language: LanguageCode }) {
                               <Icon size={28} />
                             </span>
                             <span className="min-w-0">
-                              <span className="block text-lg leading-snug font-bold break-words">{session.title}</span>
+                              <span translate="no" className="block text-lg leading-snug font-bold break-words">{session.title}</span>
                               <span className="mt-1 flex flex-wrap items-center gap-x-3 text-base text-muted">
                                 <SavedStatus session={session} />
                                 <span lang={langTag(session.language)}>{getLanguage(session.language).nativeName}</span>
@@ -171,8 +171,19 @@ function History({ language }: { language: LanguageCode }) {
 /** Opens the keyboard when renaming starts. */
 const focusOnce = (input: HTMLInputElement | null) => input?.focus();
 
+/** Chrome does not know how these two languages say it. */
+const AGO: Partial<Record<LanguageCode, Record<"minute" | "hour" | "day", string>>> = {
+  "od-IN": { minute: "{n} ମିନିଟ୍ ପୂର୍ବେ", hour: "{n} ଘଣ୍ଟା ପୂର୍ବେ", day: "{n} ଦିନ ପୂର୍ବେ" },
+  "as-IN": { minute: "{n} মিনিট আগতে", hour: "{n} ঘণ্টা আগতে", day: "{n} দিন আগতে" },
+};
+
 function ago(time: number, language: LanguageCode): string {
   const minutes = Math.round((time - Date.now()) / 60_000);
+  const own = AGO[language];
+  if (own) {
+    const unit = minutes > -60 ? "minute" : minutes > -24 * 60 ? "hour" : "day";
+    return own[unit].replace("{n}", String(Math.abs(Math.round(minutes / { minute: 1, hour: 60, day: 1440 }[unit]))));
+  }
   const format = new Intl.RelativeTimeFormat([langTag(language), "en-IN"], { numeric: "auto" });
   if (minutes > -60) return format.format(minutes, "minute");
   if (minutes > -24 * 60) return format.format(Math.round(minutes / 60), "hour");

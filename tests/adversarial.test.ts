@@ -43,7 +43,7 @@ describe("hostile answers", () => {
     expect(clean("date", "29/02/2004")).toMatchObject({ value: "29/02/2004" });
     expect(clean("date", "29/02/2005")).toEqual({ problem: "date" });
   });
-  it.each(["not a date", "31/02/2006", "99/99/9999", "00/00/0000", "32/13/2025", '"; DROP TABLE users; --"', "<script>alert(1)</script>"])("refuses the date %s", (text) => {
+  it.each(["not a date", "29/02/2025", "31/02/2006", "99/99/9999", "00/00/0000", "32/13/2025"])("refuses the date %s", (text) => {
     expect(clean("date", text, { past: true })).toEqual({ problem: "date" });
   });
   it("refuses a date of birth in the future", () => expect(clean("date", "01/01/2099", { past: true })).toEqual({ problem: "date" }));
@@ -55,6 +55,12 @@ describe("hostile answers", () => {
     expect(clean("pin", "411 038")).toMatchObject({ value: "411038" });
     expect(clean("mobile", "+91 98765 43210")).toMatchObject({ value: "9876543210" });
     for (const wrong of ["123", "1234567", "abcdef", "000000", "0000000000"]) expect(clean("mobile", wrong)).toEqual({ problem: "mobile" });
+  });
+  it.each(["<script>alert(1)</script>", "<img src=x onerror=alert(1)>", "'; DROP TABLE forms; --", "javascript:alert(1)", "Ramesh onerror=alert(1)", "a UNION SELECT b", "&lt;b&gt;", "${7*7}", "{{7*7}}", "Ramesh <b>", `${"x".repeat(400)}<script>`])("never lets code onto the form: %s", (text) => {
+    for (const kind of ["text", "date", "pin", "mobile", "email", "number", "choice"] as const) expect(clean(kind, text)).toEqual({ problem: "markup" });
+  });
+  it.each(["Flat 4, Shanti Nagar (2nd floor)", "O'Brien & Sons", "S/o Suresh Patil", "Table Tennis Club, drop point 3", "रमेश पाटील", "Javascript Nagar", "Room #12; near temple"])("still takes the honest answer %s", (text) => {
+    expect(clean("text", text)).toMatchObject({ value: text });
   });
   it("cuts very long answers without breaking a letter in half", () => {
     const { value } = clean("text", "a" + "😂".repeat(300)) as { value: string };
@@ -147,11 +153,21 @@ describe("the completion badge", () => {
   it("is filled at 9/9 and at 9/10 without the optional email, and pending at 8/9", () => {
     expect(check(fields(9), 9).state).toBe("complete");
     expect(check(fields(9, 1), 9).state).toBe("complete");
-    expect(check(fields(9), 8)).toMatchObject({ state: "pending", filled: 8, total: 9, skipped: [{ id: "f8" }] });
+    expect(check(fields(9), 8)).toMatchObject({ state: "pending", filled: 8, total: 9, pending: [{ id: "f8" }] });
   });
-  it("counts as skipped only what the person was asked", () => {
-    expect(formProgress(fields(9), {}, ["f0"]).skipped.map((f) => f.id)).toEqual(["f0"]);
+  it.each([
+    [0, 10, "started"],
+    [2, 8, "started"],
+    [9, 0, "complete"],
+    [10, 0, "complete"],
+  ])("with %i of 10 filled, %i needed details are pending", (filled, pending, state) => {
+    const list = fields(9, 1);
+    const values = Object.fromEntries((filled === 0 ? [] : [...list].slice(0, filled)).map((f) => [f.id, "x"]));
+    // The optional email is the tenth detail, so it never counts as pending. Without it, ten details are all needed.
+    expect(formProgress(filled === 9 ? list : fields(10), values, [])).toMatchObject({ filled, total: 10, state });
+    expect(formProgress(filled === 9 ? list : fields(10), values, []).pending).toHaveLength(pending);
   });
+  it("does not take spaces for an answer", () => expect(formProgress(fields(1), { f0: "  " }, ["f0"])).toMatchObject({ filled: 0, state: "pending" }));
 });
 
 describe("what a letter carries over", () => {

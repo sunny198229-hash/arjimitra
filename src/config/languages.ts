@@ -53,5 +53,7 @@ export function getLanguage(code: LanguageCode): Language {
 
 /** The language as browsers name it, for `lang` and for dates. */
 export function langTag(code: LanguageCode): string {
-  return code === "hinglish" ? "hi-Latn-IN" : code;
+  if (code === "hinglish") return "hi-Latn-IN";
+  // Sarvam calls Odia "od". Everyone else calls it "or".
+  return code === "od-IN" ? "or-IN" : code;
 }

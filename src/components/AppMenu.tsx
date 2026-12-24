@@ -120,7 +120,7 @@ export function AppMenu({ className }: { className: string }) {
                             <Icon size={20} />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate" dir="auto">
+                            <span translate="no" className="block truncate" dir="auto">
                               {session.title}
                             </span>
                             <span className="block text-sm leading-tight">
