@@ -63,11 +63,11 @@ function WriteLetter({ language }: { language: LanguageCode }) {
     return run("planningLetter", async () => {
       const result = await planLetter({ paper, said: facts, language });
       // They only asked about the paper, so now ask what the reply should say.
-      if (!result.purposeClear) speech.speak(opening);
+      if (!result.purposeClear) speech.announce(opening);
       else if (result.missing[0]) {
         setAsked(0);
         setQuestions(result.missing);
-        speech.speak(t(`ask_${result.missing[0]}`));
+        speech.announce(t(`ask_${result.missing[0]}`));
       } else await write(facts);
     });
   }
@@ -86,7 +86,7 @@ function WriteLetter({ language }: { language: LanguageCode }) {
     if (next) {
       setAsked(asked + 1);
       window.scrollTo(0, 0);
-      speech.speak(t(`ask_${next}`));
+      speech.announce(t(`ask_${next}`));
     } else {
       setQuestions([]);
       void write(facts);
@@ -99,7 +99,7 @@ function WriteLetter({ language }: { language: LanguageCode }) {
     if (started.current) return;
     started.current = true;
     if (said.length > 0) void plan(said);
-    else speech.speak(opening);
+    else speech.announce(opening);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, with what the screen opened with
   }, []);
 

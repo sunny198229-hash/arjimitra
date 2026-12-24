@@ -9,10 +9,12 @@ import { preparePaper, type PreparedPaper } from "@/lib/prepare-paper";
 import { ErrorMessage } from "./AppScreen";
 import { CameraIcon, FileIcon } from "./icons";
 import { useLanguage } from "./LanguageProvider";
+import { useSettings } from "./SettingsProvider";
 
 /** Reads a photo or PDF of a blank form and hands over the details it asks for. */
 export function FormUpload({ language, onForm }: { language: LanguageCode; onForm: (form: FormDefinition) => void }) {
   const { t } = useLanguage();
+  const { dataSaver } = useSettings();
   const [paper, setPaper] = useState<PreparedPaper | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ErrorCode | null>(null);
@@ -34,7 +36,7 @@ export function FormUpload({ language, onForm }: { language: LanguageCode; onFor
     setPaper(null);
     jobId.current = null;
     try {
-      setPaper(await preparePaper(file));
+      setPaper(await preparePaper(file, dataSaver));
     } catch (cause) {
       setError(toErrorCode(cause));
     }

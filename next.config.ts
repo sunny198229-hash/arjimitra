@@ -4,6 +4,13 @@ const config: NextConfig = {
   poweredByHeader: false,
   // Files the PDF route reads from disk, which the build cannot see by itself.
   outputFileTracingIncludes: { "/api/*/pdf": ["assets/fonts/*", "node_modules/@sparticuz/chromium/bin/**"] },
+  // Addresses from earlier versions.
+  async redirects() {
+    return [
+      { source: "/home", destination: "/", permanent: false },
+      { source: "/paper", destination: "/understand", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

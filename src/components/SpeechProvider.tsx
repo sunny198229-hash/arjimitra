@@ -5,6 +5,7 @@ import { getLanguage, isLanguageCode, SPOKEN_LANGUAGES, type LanguageCode } from
 import { getSpeech, toErrorCode } from "@/lib/browser-api";
 import type { ErrorCode } from "@/lib/errors";
 import { useLanguage } from "./LanguageProvider";
+import { useSettings } from "./SettingsProvider";
 
 type Status = "idle" | "loading" | "playing";
 type SpeechState = {
@@ -12,7 +13,10 @@ type SpeechState = {
   current: string | null;
   status: Status;
   error: ErrorCode | null;
+  /** For a tap on Listen */
   speak: (text: string) => void;
+  /** For speech nobody asked for. Silent when saving data. */
+  announce: (text: string) => void;
   stop: () => void;
 };
 
@@ -22,6 +26,7 @@ const SpeechContext = createContext<SpeechState | null>(null);
 /** Plays text aloud, one thing at a time. Asks for a second language when the user's own has no voice. */
 export function SpeechProvider({ children }: { children: ReactNode }) {
   const { language, t } = useLanguage();
+  const { dataSaver } = useSettings();
   const [current, setCurrent] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<ErrorCode | null>(null);
@@ -31,7 +36,10 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
 
   const stop = useCallback(() => {
     playing.current?.abort.abort();
-    playing.current?.audio.pause();
+    if (playing.current) {
+      playing.current.audio.pause();
+      playing.current.audio.currentTime = 0;
+    }
     playing.current = null;
     setCurrent(null);
     setStatus("idle");
@@ -84,9 +92,18 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
     else dialog.current?.close();
   }, [askFor]);
 
-  useEffect(() => stop, [stop]);
+  const announce = useCallback(
+    (text: string) => {
+      stop();
+      if (!dataSaver) speak(text);
+    },
+    [dataSaver, speak, stop],
+  );
 
-  const value = useMemo(() => ({ current, status, error, speak, stop }), [current, status, error, speak, stop]);
+  // Leaving, or changing the language, stops the voice.
+  useEffect(() => stop, [stop, language]);
+
+  const value = useMemo(() => ({ current, status, error, speak, announce, stop }), [current, status, error, speak, announce, stop]);
 
   return (
     <SpeechContext.Provider value={value}>

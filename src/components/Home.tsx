@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AppScreen, ErrorMessage } from "@/components/AppScreen";
+import { ErrorMessage } from "@/components/AppScreen";
 import { FileIcon, FormIcon, PenIcon } from "@/components/icons";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ListenButton } from "@/components/ListenButton";
@@ -15,11 +15,7 @@ import type { LanguageCode } from "@/config/languages";
 import { chooseTask, toErrorCode } from "@/lib/browser-api";
 import type { ErrorCode } from "@/lib/errors";
 
-export default function HomePage() {
-  return <AppScreen>{(language) => <Home language={language} />}</AppScreen>;
-}
-
-function Home({ language }: { language: LanguageCode }) {
+export function Home({ language }: { language: LanguageCode }) {
   const { t } = useLanguage();
   const { update } = useSession();
   const speech = useSpeech();
@@ -34,10 +30,10 @@ function Home({ language }: { language: LanguageCode }) {
       const task = await chooseTask(text, language);
       if (task === "unclear") {
         setUnclear(true);
-        speech.speak(t("homeUnclear"));
+        speech.announce(t("homeUnclear"));
       } else {
         update({ letterStart: task === "letter" ? { paper: [], said: [{ question: "", answer: text }] } : null });
-        router.push(`/${task}`);
+        router.push(task === "paper" ? "/understand" : `/${task}`);
         return;
       }
     } catch (cause) {
@@ -48,7 +44,7 @@ function Home({ language }: { language: LanguageCode }) {
 
   const intro = `${t("homeTitle")}\n${t("homeIntro")}`;
   const choices = [
-    { href: "/paper", label: t("paperTitle"), Icon: FileIcon },
+    { href: "/understand", label: t("paperTitle"), Icon: FileIcon },
     { href: "/form", label: t("formTitle"), Icon: FormIcon },
     { href: "/letter", label: t("writeLetter"), Icon: PenIcon },
   ];

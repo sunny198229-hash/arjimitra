@@ -9,6 +9,7 @@ import { ListenButton } from "@/components/ListenButton";
 import { PaperResult } from "@/components/PaperResult";
 import { NOTICE_TEXT } from "@/components/Samples";
 import { useSession } from "@/components/SessionProvider";
+import { useSettings } from "@/components/SettingsProvider";
 import { useSpeech } from "@/components/SpeechProvider";
 import type { LanguageCode } from "@/config/languages";
 import { explainPaper, explainSample, sendPaper, toErrorCode, waitForPaper } from "@/lib/browser-api";
@@ -32,10 +33,11 @@ function UnderstandPaper({ language }: { language: LanguageCode }) {
   const [paper, setPaper] = useState<PreparedPaper | null>(null);
   const session = useSession();
   // Coming back from a letter shows the same paper again.
-  const result = session.paper?.language === language ? session.paper.result : null;
+  const result = session.paper?.result ?? null;
   const router = useRouter();
   const wanted = useSearchParams().get("sample");
   const sample = isSampleNotice(wanted) ? wanted : null;
+  const { dataSaver } = useSettings();
   const [step, setStep] = useState<Step | null>(null);
   const [pages, setPages] = useState({ read: 0, total: 0 });
   const [error, setError] = useState<ErrorCode | null>(null);
@@ -55,7 +57,7 @@ function UnderstandPaper({ language }: { language: LanguageCode }) {
     setPaper(null);
     session.update({ paper: null });
     setError(null);
-    if (sample) router.replace("/paper");
+    if (sample) router.replace("/understand");
     window.scrollTo(0, 0);
   }
 
@@ -65,7 +67,7 @@ function UnderstandPaper({ language }: { language: LanguageCode }) {
     if (!file) return;
     startOver();
     try {
-      setPaper(await preparePaper(file));
+      setPaper(await preparePaper(file, dataSaver));
     } catch (cause) {
       setError(toErrorCode(cause));
     }
@@ -104,8 +106,6 @@ function UnderstandPaper({ language }: { language: LanguageCode }) {
     }
   }
 
-  if (result) return <PaperResult paper={result} language={language} onAnother={startOver} />;
-
   if (step) {
     return (
       <section className="mt-16 text-center" role="status">
@@ -117,6 +117,20 @@ function UnderstandPaper({ language }: { language: LanguageCode }) {
           </p>
         )}
       </section>
+    );
+  }
+
+  if (result && session.paper) {
+    return (
+      <PaperResult
+        paper={result}
+        written={session.paper.language}
+        language={language}
+        onAnother={startOver}
+        // Only a paper that is still open here can be explained again.
+        onExplainAgain={sample || jobId.current ? explain : undefined}
+        error={error}
+      />
     );
   }
 

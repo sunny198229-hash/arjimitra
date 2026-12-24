@@ -15,9 +15,17 @@ import { useSession } from "./SessionProvider";
 import { useSpeech } from "./SpeechProvider";
 import { VoiceInput } from "./VoiceInput";
 
-type Props = { paper: ExplainedPaper; language: LanguageCode; onAnother: () => void };
+type Props = {
+  paper: ExplainedPaper;
+  /** The language the explanation is written in */
+  written: LanguageCode;
+  language: LanguageCode;
+  onAnother: () => void;
+  onExplainAgain?: () => void;
+  error: ErrorCode | null;
+};
 
-export function PaperResult({ paper, language, onAnother }: Props) {
+export function PaperResult({ paper, written, language, onAnother, onExplainAgain, error: outerError }: Props) {
   const { t } = useLanguage();
   const speech = useSpeech();
   const { explanation: e, lines, partial } = paper;
@@ -43,7 +51,7 @@ export function PaperResult({ paper, language, onAnother }: Props) {
   }, [e, partial, t]);
 
   // Speak once by itself: many people using this cannot read the screen.
-  const { speak } = speech;
+  const { announce: speak } = speech;
   const spokenOnce = useRef(false);
   useEffect(() => {
     if (spokenOnce.current) return;
@@ -62,8 +70,8 @@ export function PaperResult({ paper, language, onAnother }: Props) {
     try {
       const history = turns.slice(-3).map(({ question, answer }) => ({ question, answer }));
       const answer = await askAboutPaper(lines, question, history, language);
-      session.update({ paper: { result: paper, language, turns: [...turns, { question, ...answer }] } });
-      speech.speak(answerText(answer));
+      session.update({ paper: { result: paper, language: written, turns: [...turns, { question, ...answer }] } });
+      speech.announce(answerText(answer));
     } catch (cause) {
       setError(toErrorCode(cause));
     } finally {
@@ -104,7 +112,12 @@ export function PaperResult({ paper, language, onAnother }: Props) {
           <ListenButton text={spoken} />
         </div>
         {partial && <p className="mt-4 rounded-xl border-2 border-marigold bg-white p-4 font-semibold">{t("partialPaper")}</p>}
-        <ErrorMessage code={speech.error} />
+        {written !== language && onExplainAgain && (
+          <button type="button" onClick={onExplainAgain} className="mt-4 min-h-14 w-full rounded-xl bg-leaf px-4 text-lg font-bold text-white active:bg-leaf-dark">
+            {t("explainHere")}
+          </button>
+        )}
+        <ErrorMessage code={outerError ?? speech.error} />
       </section>
 
       <dl className="mt-6 space-y-3">

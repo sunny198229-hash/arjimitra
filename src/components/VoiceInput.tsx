@@ -7,7 +7,7 @@ import type { ErrorCode } from "@/lib/errors";
 import { MicIcon, StopIcon } from "./icons";
 import { useLanguage } from "./LanguageProvider";
 import { useSpeech } from "./SpeechProvider";
-import { useRecorder } from "./useRecorder";
+import { MAX_SECONDS, useRecorder } from "./useRecorder";
 
 type Props = {
   language: LanguageCode;
@@ -26,6 +26,7 @@ export function VoiceInput({ language, compact, busy, onStart, onText, onError }
   const speech = useSpeech();
   const [writing, setWriting] = useState(false);
   const [typed, setTyped] = useState("");
+  const [blocked, setBlocked] = useState(false);
 
   const recorder = useRecorder(
     async (clip) => {
@@ -38,7 +39,8 @@ export function VoiceInput({ language, compact, busy, onStart, onText, onError }
         setWriting(false);
       }
     },
-    (error) => onError(error.code),
+    (error) => (error.code === "mic_denied" ? setBlocked(true) : onError(error.code)),
+    () => setBlocked(false),
   );
   const working = writing || busy !== null;
 
@@ -59,22 +61,29 @@ export function VoiceInput({ language, compact, busy, onStart, onText, onError }
           type="button"
           disabled={working}
           aria-describedby="mic-status"
-          aria-label={recorder.recording ? t("stopSpeaking") : t("speak")}
+          aria-label={t(blocked ? "allowMic" : recorder.recording ? "stopSpeaking" : "speak")}
           onClick={() => {
             if (recorder.recording) return recorder.stop();
             speech.stop();
             onStart();
             void recorder.start();
           }}
-          className={`flex ${compact ? "size-20" : "size-36"} items-center justify-center rounded-full disabled:bg-line disabled:text-muted ${
-            recorder.recording ? "recording bg-marigold text-ink" : "bg-leaf text-white active:bg-leaf-dark"
+          data-mic={writing ? "transcribing" : recorder.recording ? "recording" : blocked ? "blocked" : "ready"}
+          className={`relative flex shrink-0 ${compact ? "size-20" : "size-36"} items-center justify-center rounded-full disabled:bg-line disabled:text-muted ${
+            recorder.recording ? "recording bg-marigold text-ink" : blocked ? "border-4 border-marigold bg-white text-ink" : "bg-leaf text-white active:bg-leaf-dark"
           }`}
         >
+          {recorder.recording && (
+            <svg viewBox="0 0 100 100" aria-hidden="true" className="absolute inset-0 size-full -rotate-90">
+              <circle cx="50" cy="50" r="47" fill="none" stroke="#1e2a69" strokeWidth="5" pathLength={MAX_SECONDS} strokeDasharray={`${recorder.secondsLeft} ${MAX_SECONDS}`} />
+            </svg>
+          )}
           {recorder.recording ? <StopIcon size={compact ? 36 : 60} /> : <MicIcon size={compact ? 40 : 68} />}
         </button>
         <p id="mic-status" role="status" className="text-xl font-bold">
-          {writing ? t("writing") : (busy ?? (recorder.recording ? t("stopSpeaking") : t("speak")))}
+          {writing ? t("writing") : (busy ?? t(blocked ? "allowMic" : recorder.recording ? "stopSpeaking" : "speak"))}
         </p>
+        {blocked && <p className="text-base">{t("micHelp")}</p>}
         {recorder.recording && (
           <p className="-mt-3 tabular-nums">
             {recorder.secondsLeft} {t("secondsLeft")}

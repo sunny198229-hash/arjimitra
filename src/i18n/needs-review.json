@@ -186,7 +186,11 @@
     "option_tenant",
     "uploadForm",
     "startForm",
-    "writeByHand"
+    "writeByHand",
+    "allowMic",
+    "micHelp",
+    "dataSaver",
+    "explainHere"
   ],
   "te-IN": [
     "chooseLanguage",
@@ -375,7 +379,11 @@
     "option_tenant",
     "uploadForm",
     "startForm",
-    "writeByHand"
+    "writeByHand",
+    "allowMic",
+    "micHelp",
+    "dataSaver",
+    "explainHere"
   ],
   "kn-IN": [
     "chooseLanguage",
@@ -564,7 +572,11 @@
     "option_tenant",
     "uploadForm",
     "startForm",
-    "writeByHand"
+    "writeByHand",
+    "allowMic",
+    "micHelp",
+    "dataSaver",
+    "explainHere"
   ],
   "ur-IN": [
     "chooseLanguage",
@@ -753,7 +765,11 @@
     "option_tenant",
     "uploadForm",
     "startForm",
-    "writeByHand"
+    "writeByHand",
+    "allowMic",
+    "micHelp",
+    "dataSaver",
+    "explainHere"
   ],
   "as-IN": [
     "chooseLanguage",
@@ -942,7 +958,11 @@
     "option_tenant",
     "uploadForm",
     "startForm",
-    "writeByHand"
+    "writeByHand",
+    "allowMic",
+    "micHelp",
+    "dataSaver",
+    "explainHere"
   ],
   "pa-IN": [
     "chooseLanguage",
@@ -1131,7 +1151,11 @@
     "option_tenant",
     "uploadForm",
     "startForm",
-    "writeByHand"
+    "writeByHand",
+    "allowMic",
+    "micHelp",
+    "dataSaver",
+    "explainHere"
   ],
   "ml-IN": [
     "chooseLanguage",
@@ -1320,7 +1344,11 @@
     "option_tenant",
     "uploadForm",
     "startForm",
-    "writeByHand"
+    "writeByHand",
+    "allowMic",
+    "micHelp",
+    "dataSaver",
+    "explainHere"
   ],
   "od-IN": [
     "chooseLanguage",
@@ -1509,7 +1537,11 @@
     "option_tenant",
     "uploadForm",
     "startForm",
-    "writeByHand"
+    "writeByHand",
+    "allowMic",
+    "micHelp",
+    "dataSaver",
+    "explainHere"
   ],
   "hi-IN": [
     "chooseLanguage",
@@ -1698,7 +1730,11 @@
     "option_tenant",
     "uploadForm",
     "startForm",
-    "writeByHand"
+    "writeByHand",
+    "allowMic",
+    "micHelp",
+    "dataSaver",
+    "explainHere"
   ],
   "bn-IN": [
     "chooseLanguage",
@@ -1887,7 +1923,11 @@
     "option_tenant",
     "uploadForm",
     "startForm",
-    "writeByHand"
+    "writeByHand",
+    "allowMic",
+    "micHelp",
+    "dataSaver",
+    "explainHere"
   ],
   "gu-IN": [
     "chooseLanguage",
@@ -2076,7 +2116,11 @@
     "option_tenant",
     "uploadForm",
     "startForm",
-    "writeByHand"
+    "writeByHand",
+    "allowMic",
+    "micHelp",
+    "dataSaver",
+    "explainHere"
   ],
   "mr-IN": [
     "chooseLanguage",
@@ -2265,6 +2309,10 @@
     "option_tenant",
     "uploadForm",
     "startForm",
-    "writeByHand"
+    "writeByHand",
+    "allowMic",
+    "micHelp",
+    "dataSaver",
+    "explainHere"
   ]
 }

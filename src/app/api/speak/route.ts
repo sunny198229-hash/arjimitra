@@ -2,6 +2,7 @@ import { z } from "zod";
 import { LANGUAGE_CODES } from "@/config/languages";
 import { apiRoute } from "@/lib/api-route";
 import { AppError } from "@/lib/errors";
+import { sanitizeForTTS } from "@/lib/audio/tts-sanitizer";
 import { speak } from "@/lib/sarvam/speech";
 import { translateFormal } from "@/lib/sarvam/translate";
 
@@ -17,5 +18,5 @@ const Body = z.object({
 export const POST = apiRoute(async (request) => {
   const { text, language, speakIn = language } = Body.parse(await request.json());
   if (text.length > 5000) throw new AppError("text_too_long");
-  return { audio: await speak(await translateFormal(text, language, speakIn), speakIn) };
+  return { audio: await speak(sanitizeForTTS(await translateFormal(text, language, speakIn), speakIn), speakIn) };
 });

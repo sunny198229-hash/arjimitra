@@ -7,15 +7,15 @@ import { AppError } from "@/lib/errors";
 export const MAX_SECONDS = 28;
 const FORMATS = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"];
 
-export function useRecorder(onClip: (clip: Blob) => void, onError: (error: AppError) => void) {
+export function useRecorder(onClip: (clip: Blob) => void, onError: (error: AppError) => void, onAllowed: () => void) {
   const [recording, setRecording] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(MAX_SECONDS);
   const recorder = useRef<MediaRecorder | null>(null);
   const starting = useRef(false);
   const mounted = useRef(true);
-  const handlers = useRef({ onClip, onError });
+  const handlers = useRef({ onClip, onError, onAllowed });
   useEffect(() => {
-    handlers.current = { onClip, onError };
+    handlers.current = { onClip, onError, onAllowed };
   });
 
   const stop = useCallback(() => {
@@ -32,6 +32,7 @@ export function useRecorder(onClip: (clip: Blob) => void, onError: (error: AppEr
       });
       if (!mounted.current) return stream.getTracks().forEach((track) => track.stop());
 
+      handlers.current.onAllowed();
       const chunks: Blob[] = [];
       const mimeType = FORMATS.find((f) => MediaRecorder.isTypeSupported(f));
       // 24 kbps is clear for speech and uploads quickly on slow connections.

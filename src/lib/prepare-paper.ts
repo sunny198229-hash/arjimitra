@@ -5,9 +5,12 @@ import { checkPhoto, CHECK_SIZE, type PhotoProblem } from "./photo-quality";
 export type PreparedPaper = { file: Blob; preview: string | null; name: string; problem: PhotoProblem | null };
 
 const MAX_SIDE = 2200;
+// For slow connections. Small print can suffer, so this is only used when someone asks to save data.
+const SAVER_SIDE = 1024;
+const SAVER_BYTES = 280 * 1024;
 
 /** Shrinks a photo for slow connections and checks it. Redrawing also removes the location saved by the camera. */
-export async function preparePaper(file: File): Promise<PreparedPaper> {
+export async function preparePaper(file: File, saveData = false): Promise<PreparedPaper> {
   if (file.type === "application/pdf") {
     if (file.size > MAX_PAPER_BYTES) throw new AppError("paper_too_large");
     return { file, preview: null, name: file.name, problem: null };
@@ -16,10 +19,12 @@ export async function preparePaper(file: File): Promise<PreparedPaper> {
     throw new AppError("paper_type");
   });
   const longSide = Math.max(bitmap.width, bitmap.height);
-  const photo = draw(bitmap, Math.min(1, MAX_SIDE / longSide));
+  const photo = draw(bitmap, Math.min(1, (saveData ? SAVER_SIDE : MAX_SIDE) / longSide));
   const small = draw(bitmap, Math.min(1, CHECK_SIZE / longSide));
   bitmap.close();
-  const jpeg = await new Promise<Blob | null>((resolve) => photo.toBlob(resolve, "image/jpeg", 0.85));
+  const encode = (quality: number) => new Promise<Blob | null>((resolve) => photo.toBlob(resolve, "image/jpeg", quality));
+  let jpeg = await encode(0.85);
+  for (let quality = 0.7; saveData && jpeg && jpeg.size > SAVER_BYTES && quality >= 0.3; quality -= 0.1) jpeg = await encode(quality);
   if (!jpeg) throw new AppError("paper_type");
   if (jpeg.size > MAX_PAPER_BYTES) throw new AppError("paper_too_large");
   return {

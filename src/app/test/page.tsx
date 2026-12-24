@@ -29,7 +29,7 @@ function VoiceTest({ language }: { language: LanguageCode }) {
     try {
       const result = await getReply(text, language);
       setAnswer(result);
-      speech.speak(result);
+      speech.announce(result);
     } catch (cause) {
       setError(toErrorCode(cause));
     } finally {

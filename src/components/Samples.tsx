@@ -44,7 +44,7 @@ export function Samples() {
       <ul className="mt-3 space-y-3">
         {Object.entries(NOTICE_TEXT).map(([id, { title, note }]) => (
           <li key={id}>
-            <Link href={`/paper?sample=${id}`} onClick={() => update({ paper: null })} className="flex min-h-16 items-center gap-3 rounded-xl border border-line bg-white p-4 shadow-xs hover:border-leaf active:bg-counter">
+            <Link href={`/understand?sample=${id}`} onClick={() => update({ paper: null })} className="flex min-h-16 items-center gap-3 rounded-xl border border-line bg-white p-4 shadow-xs hover:border-leaf active:bg-counter">
               <span className="text-leaf">
                 <FileIcon size={28} />
               </span>

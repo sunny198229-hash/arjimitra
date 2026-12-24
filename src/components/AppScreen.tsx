@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import type { LanguageCode } from "@/config/languages";
+import { isLanguageCode, LANGUAGES, type LanguageCode } from "@/config/languages";
 import type { ErrorCode } from "@/lib/errors";
 import { GlobeIcon } from "./icons";
 import { useLanguage } from "./LanguageProvider";
 import { ListenButton } from "./ListenButton";
+import { useSettings } from "./SettingsProvider";
 import { SpeechProvider, useSpeech } from "./SpeechProvider";
 
 // Change the number when the consent text changes, so people are asked again.
@@ -28,7 +29,7 @@ export function AppScreen({ children, wide }: { children: (language: LanguageCod
 
   if (!language || consent === null) return null;
   return (
-    <SpeechProvider key={language}>
+    <SpeechProvider>
       <Header />
       {consent && wide ? (
         children(language)
@@ -47,25 +48,52 @@ export function AppScreen({ children, wide }: { children: (language: LanguageCod
 }
 
 function Header() {
-  const { t } = useLanguage();
+  const { t, language, chooseLanguage } = useLanguage();
+  const { dataSaver, setDataSaver } = useSettings();
   const router = useRouter();
-  const home = usePathname() === "/home";
+  const home = usePathname() === "/";
   return (
     <header className="no-print flex h-14 items-center justify-between gap-2 bg-leaf px-3 text-base text-white">
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 items-center gap-3">
         {!home && (
-          <button type="button" onClick={() => (window.history.length > 1 ? router.back() : router.push("/home"))} className="min-h-12 font-semibold">
-            <span aria-hidden="true" className="inline-block rtl:rotate-180">←</span> {t("back")}
+          <button type="button" onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))} className="min-h-12 shrink-0 font-semibold">
+            <span aria-hidden="true" className="inline-block rtl:rotate-180">
+              ←
+            </span>{" "}
+            {t("back")}
           </button>
         )}
-        <Link href="/home" className="inline-flex min-h-12 items-center text-lg font-bold">
+        <Link href="/" className={`min-h-12 items-center text-lg font-bold ${home ? "inline-flex" : "hidden sm:inline-flex"}`}>
           ArjiMitra
         </Link>
       </div>
-      <Link href="/" className="inline-flex min-h-12 items-center gap-2 font-semibold">
-        <GlobeIcon />
-        {t("changeLanguage")}
-      </Link>
+      <div className="flex min-w-0 items-center gap-2">
+        <button
+          type="button"
+          aria-pressed={dataSaver}
+          aria-label={t("dataSaver")}
+          title={t("dataSaver")}
+          onClick={() => setDataSaver(!dataSaver)}
+          className="min-h-10 shrink-0 rounded-full border border-white/70 px-3 text-sm font-bold aria-pressed:bg-marigold aria-pressed:text-ink"
+        >
+          2G{dataSaver && " ✓"}
+        </button>
+        <label className="flex min-w-0 items-center gap-1">
+          <GlobeIcon />
+          <span className="sr-only">{t("changeLanguage")}</span>
+          <select
+            value={language ?? ""}
+            onChange={(event) => isLanguageCode(event.target.value) && void chooseLanguage(event.target.value)}
+            className="min-h-10 min-w-0 rounded-lg bg-leaf font-semibold text-white"
+          >
+            {LANGUAGES.map(({ code, nativeName }) => (
+              <option key={code} value={code}>
+                {nativeName}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
     </header>
   );
 }

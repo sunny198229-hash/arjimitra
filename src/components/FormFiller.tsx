@@ -97,7 +97,7 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
   const confirming = field && draft && `${labelOf(field)}: ${optionText(draft.value)}. ${t("isCorrect")}`;
 
   // Read each question aloud once: many people using this cannot read the screen.
-  const { speak } = speech;
+  const { announce: speak } = speech;
   const spoken = useRef<string | null>(null);
   useEffect(() => {
     const text = question ?? null;
@@ -118,11 +118,11 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
     if ("problem" in cleaned) {
       setDraft(null);
       setProblem(cleaned.problem);
-      speech.speak(t(`form_problem_${cleaned.problem}`));
+      speech.announce(t(`form_problem_${cleaned.problem}`));
     } else {
       setProblem(null);
       setDraft(cleaned);
-      speech.speak(`${labelOf(field)}: ${optionText(cleaned.value)}. ${t("isCorrect")}`);
+      speech.announce(`${labelOf(field)}: ${optionText(cleaned.value)}. ${t("isCorrect")}`);
     }
   }
 
@@ -138,7 +138,7 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
     speech.stop();
     setDraft(null);
     setProblem(null);
-    if (question) speech.speak(question);
+    if (question) speech.announce(question);
   }
 
   function skip() {
@@ -154,7 +154,7 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
       const history = turns.slice(-3).map(({ question, answer }) => ({ question, answer }));
       const reply = await askAboutPaper(form.lines, text, history, language);
       setTurns([...turns, { question: text, ...reply }]);
-      speech.speak(answerText(reply));
+      speech.announce(answerText(reply));
     } catch (cause) {
       setError(toErrorCode(cause));
     }
@@ -330,16 +330,10 @@ export function FormFiller({ saved, language }: { saved: SavedSession<FormData>;
                   ))}
                 </ul>
               )}
-              <p key={flash?.turn} data-mini className={`mt-4 truncate rounded-xl border border-line bg-white p-3 lg:hidden ${flash ? "field-flash" : ""}`}>
-                {last ? (
-                  <>
-                    <span className="text-muted">{labelOf(last)}</span> <bdi className="font-bold">{optionText(values[last.id] ?? "")}</bdi> <span className="text-emerald-700">✓</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="text-muted">{labelOf(field)}</span> <bdi className="font-bold">{optionText(values[field.id] ?? "…")}</bdi>
-                  </>
-                )}
+              <p key={flash?.turn} data-mini className={`mt-4 flex items-center gap-2 rounded-xl border border-line bg-white p-3 lg:hidden ${flash ? "field-flash" : ""}`}>
+                <span className="min-w-0 truncate text-muted">{labelOf(last || field)}</span>
+                <bdi className="max-w-[60%] shrink-0 truncate font-bold">{optionText(values[(last || field).id] ?? "…")}</bdi>
+                {last && <span className="text-emerald-700">✓</span>}
               </p>
               <div className="mt-4">
                 <VoiceInput key={step} compact language={language} busy={null} onStart={() => setError(null)} onText={answer} onError={setError} />

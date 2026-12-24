@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { SessionProvider } from "@/components/SessionProvider";
+import { SettingsProvider } from "@/components/SettingsProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,7 +19,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <LanguageProvider>
           <SessionProvider>
-            <main className="min-h-dvh">{children}</main>
+            <SettingsProvider>
+              <main className="min-h-dvh">{children}</main>
+            </SettingsProvider>
           </SessionProvider>
         </LanguageProvider>
       </body>

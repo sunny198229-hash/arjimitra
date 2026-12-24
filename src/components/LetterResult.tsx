@@ -40,7 +40,7 @@ export function LetterResult({ facts, written, officeLanguage, onChange, onAnoth
     [own, blanks, t],
   );
 
-  const { speak } = speech;
+  const { announce: speak } = speech;
   const lastSpoken = useRef<string | null>(null);
   useEffect(() => {
     if (lastSpoken.current === spoken) return;
