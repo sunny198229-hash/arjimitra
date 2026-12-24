@@ -11,6 +11,9 @@ const config: NextConfig = {
       { source: "/paper", destination: "/understand", permanent: false },
     ];
   },
+  async rewrites() {
+    return [{ source: "/manifest.json", destination: "/manifest.webmanifest" }];
+  },
   async headers() {
     return [
       {
@@ -22,6 +25,8 @@ const config: NextConfig = {
           { key: "Permissions-Policy", value: "microphone=(self), camera=(self), geolocation=()" },
         ],
       },
+      // A changed worker must reach phones at once.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];
   },
 };

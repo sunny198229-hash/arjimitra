@@ -24,7 +24,7 @@ export function sanitizeForTTS(text: string, language: LanguageCode): string {
     .replace(/https?:\/\/\S+|\bwww\.\S+/gi, "")
     .replace(/[*_#`~]+/g, "")
     .replace(/[[\]]/g, "")
-    .replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u200D\uFE0F✓✕]/gu, "")
+    .replace(/\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}✓✕]|\u{FE0F}|(?<=\p{Extended_Pictographic}\u{FE0F}?)\u{200D}/gu, "")
     // Only between words: 01/05/2006 is a date.
     .replace(/(?<=[\p{L}\p{M}])\s*\/\s*(?=\p{L})/gu, ` ${or} `)
     .replace(/(?:₹|\bRs\.?)\s*(\p{Nd}[\p{Nd},]*(?:\.\p{Nd}+)?)/gu, `$1 ${rupees}`)

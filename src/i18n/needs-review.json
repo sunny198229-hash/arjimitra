@@ -212,7 +212,17 @@
     "profiles",
     "profilesNote",
     "useAsGuest",
-    "scamFlagged"
+    "scamFlagged",
+    "accountTitle",
+    "accountNote",
+    "password",
+    "signIn",
+    "createAccount",
+    "signOut",
+    "signInFailed",
+    "confirmEmail",
+    "accountOn",
+    "localSync"
   ],
   "te-IN": [
     "chooseLanguage",
@@ -427,7 +437,17 @@
     "profiles",
     "profilesNote",
     "useAsGuest",
-    "scamFlagged"
+    "scamFlagged",
+    "accountTitle",
+    "accountNote",
+    "password",
+    "signIn",
+    "createAccount",
+    "signOut",
+    "signInFailed",
+    "confirmEmail",
+    "accountOn",
+    "localSync"
   ],
   "kn-IN": [
     "chooseLanguage",
@@ -642,7 +662,17 @@
     "profiles",
     "profilesNote",
     "useAsGuest",
-    "scamFlagged"
+    "scamFlagged",
+    "accountTitle",
+    "accountNote",
+    "password",
+    "signIn",
+    "createAccount",
+    "signOut",
+    "signInFailed",
+    "confirmEmail",
+    "accountOn",
+    "localSync"
   ],
   "ur-IN": [
     "chooseLanguage",
@@ -857,7 +887,17 @@
     "profiles",
     "profilesNote",
     "useAsGuest",
-    "scamFlagged"
+    "scamFlagged",
+    "accountTitle",
+    "accountNote",
+    "password",
+    "signIn",
+    "createAccount",
+    "signOut",
+    "signInFailed",
+    "confirmEmail",
+    "accountOn",
+    "localSync"
   ],
   "as-IN": [
     "chooseLanguage",
@@ -1072,7 +1112,17 @@
     "profiles",
     "profilesNote",
     "useAsGuest",
-    "scamFlagged"
+    "scamFlagged",
+    "accountTitle",
+    "accountNote",
+    "password",
+    "signIn",
+    "createAccount",
+    "signOut",
+    "signInFailed",
+    "confirmEmail",
+    "accountOn",
+    "localSync"
   ],
   "pa-IN": [
     "chooseLanguage",
@@ -1287,7 +1337,17 @@
     "profiles",
     "profilesNote",
     "useAsGuest",
-    "scamFlagged"
+    "scamFlagged",
+    "accountTitle",
+    "accountNote",
+    "password",
+    "signIn",
+    "createAccount",
+    "signOut",
+    "signInFailed",
+    "confirmEmail",
+    "accountOn",
+    "localSync"
   ],
   "ml-IN": [
     "chooseLanguage",
@@ -1502,7 +1562,17 @@
     "profiles",
     "profilesNote",
     "useAsGuest",
-    "scamFlagged"
+    "scamFlagged",
+    "accountTitle",
+    "accountNote",
+    "password",
+    "signIn",
+    "createAccount",
+    "signOut",
+    "signInFailed",
+    "confirmEmail",
+    "accountOn",
+    "localSync"
   ],
   "od-IN": [
     "chooseLanguage",
@@ -1717,7 +1787,17 @@
     "profiles",
     "profilesNote",
     "useAsGuest",
-    "scamFlagged"
+    "scamFlagged",
+    "accountTitle",
+    "accountNote",
+    "password",
+    "signIn",
+    "createAccount",
+    "signOut",
+    "signInFailed",
+    "confirmEmail",
+    "accountOn",
+    "localSync"
   ],
   "hi-IN": [
     "chooseLanguage",
@@ -1932,7 +2012,17 @@
     "profiles",
     "profilesNote",
     "useAsGuest",
-    "scamFlagged"
+    "scamFlagged",
+    "accountTitle",
+    "accountNote",
+    "password",
+    "signIn",
+    "createAccount",
+    "signOut",
+    "signInFailed",
+    "confirmEmail",
+    "accountOn",
+    "localSync"
   ],
   "bn-IN": [
     "chooseLanguage",
@@ -2147,7 +2237,17 @@
     "profiles",
     "profilesNote",
     "useAsGuest",
-    "scamFlagged"
+    "scamFlagged",
+    "accountTitle",
+    "accountNote",
+    "password",
+    "signIn",
+    "createAccount",
+    "signOut",
+    "signInFailed",
+    "confirmEmail",
+    "accountOn",
+    "localSync"
   ],
   "gu-IN": [
     "chooseLanguage",
@@ -2362,7 +2462,17 @@
     "profiles",
     "profilesNote",
     "useAsGuest",
-    "scamFlagged"
+    "scamFlagged",
+    "accountTitle",
+    "accountNote",
+    "password",
+    "signIn",
+    "createAccount",
+    "signOut",
+    "signInFailed",
+    "confirmEmail",
+    "accountOn",
+    "localSync"
   ],
   "mr-IN": [
     "chooseLanguage",
@@ -2577,6 +2687,16 @@
     "profiles",
     "profilesNote",
     "useAsGuest",
-    "scamFlagged"
+    "scamFlagged",
+    "accountTitle",
+    "accountNote",
+    "password",
+    "signIn",
+    "createAccount",
+    "signOut",
+    "signInFailed",
+    "confirmEmail",
+    "accountOn",
+    "localSync"
   ]
 }

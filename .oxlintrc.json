@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "nextjs", "jsx-a11y", "unicorn", "oxc"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    // role="status" is announced more reliably than <output> on older phones.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    // The label's text comes from a translation call, which the rule cannot see.
+    "jsx-a11y/label-has-associated-control": "off",
+    // Language and saved work live in the browser's storage, which can only be read after the page loads.
+    "react/set-state-in-effect": "off"
+  },
+  "ignorePatterns": [".next", "node_modules", "next-env.d.ts"]
+}

@@ -76,16 +76,19 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
     [stop],
   );
 
-  const speak = useCallback(
+  /** False when the language has no voice and no other one was chosen yet. */
+  const tryToSpeak = useCallback(
     (text: string) => {
-      if (!language) return;
-      if (getLanguage(language).voice) return void play(text, language, language);
+      if (!language) return true;
       const second = sessionStorage.getItem(SECOND_LANGUAGE_KEY);
-      if (isLanguageCode(second) && getLanguage(second).voice) return void play(text, language, second);
-      setAskFor(text);
+      const voice = getLanguage(language).voice ? language : isLanguageCode(second) && getLanguage(second).voice ? second : null;
+      if (voice) void play(text, language, voice);
+      return voice !== null;
     },
     [language, play],
   );
+
+  const speak = useCallback((text: string) => void (tryToSpeak(text) || setAskFor(text)), [tryToSpeak]);
 
   useEffect(() => {
     if (askFor) dialog.current?.showModal();
@@ -95,13 +98,20 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
   const announce = useCallback(
     (text: string) => {
       stop();
-      if (!dataSaver) speak(text);
+      // Never asks for a voice here: a dialog nobody asked for would cover the buttons.
+      if (!dataSaver) tryToSpeak(text);
     },
-    [dataSaver, speak, stop],
+    [dataSaver, tryToSpeak, stop],
   );
 
   // Leaving, or changing the language, stops the voice.
-  useEffect(() => stop, [stop, language]);
+  useEffect(
+    () => () => {
+      stop();
+      setAskFor(null);
+    },
+    [stop, language],
+  );
 
   const value = useMemo(() => ({ current, status, error, speak, announce, stop }), [current, status, error, speak, announce, stop]);
 

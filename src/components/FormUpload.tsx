@@ -83,7 +83,7 @@ export function FormUpload({ language, onForm }: { language: LanguageCode; onFor
             <p className="break-all">{paper.name}</p>
           )}
           <button type="button" onClick={read} disabled={busy} className="mt-4 min-h-14 w-full rounded-xl bg-leaf px-4 text-xl font-bold text-white active:bg-leaf-dark disabled:bg-line disabled:text-muted">
-            <span role="status">{t(busy ? "readingPaper" : "startForm")}</span>
+            <span aria-live="polite">{t(busy ? "readingPaper" : "startForm")}</span>
           </button>
         </div>
       )}

@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AccountForm } from "@/components/AccountForm";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useSession } from "@/components/SessionProvider";
 import { DEMO_PROFILE_IDS, DEMO_PROFILES, type DemoProfile } from "@/lib/demo-profiles";
@@ -21,7 +23,12 @@ export default function ProfilesPage() {
 
   return (
     <div className="mx-auto w-full max-w-md px-4 pt-5 pb-10">
-      <p className="text-lg font-bold text-leaf">ArjiMitra</p>
+      <Link href="/" className="inline-flex min-h-12 items-center gap-2 font-bold text-leaf">
+        <span aria-hidden="true" className="inline-block rtl:rotate-180">
+          ←
+        </span>
+        ArjiMitra
+      </Link>
       <h1 className="mt-3 text-2xl font-bold">{t("profiles")}</h1>
       <p className="mt-2 text-lg">{t("profilesNote")}</p>
       <ul className="mt-5 space-y-3">
@@ -37,6 +44,12 @@ export default function ProfilesPage() {
       <button type="button" onClick={() => void open(null)} className="mt-5 min-h-14 w-full font-bold text-leaf underline">
         {t("useAsGuest")}
       </button>
+      <AccountForm
+        onOpen={() => {
+          update({ paper: null, letterStart: null });
+          router.push("/history");
+        }}
+      />
     </div>
   );
 }

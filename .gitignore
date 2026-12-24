@@ -3,6 +3,8 @@
 !.env.example
 node_modules/
 .next/
+test-results/
+playwright-report/
 *.tsbuildinfo
 next-env.d.ts
 .vercel/

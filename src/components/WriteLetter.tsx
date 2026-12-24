@@ -36,20 +36,20 @@ export function WriteLetter({ language, savedId }: { language: LanguageCode; sav
   const [error, setError] = useState<ErrorCode | null>(null);
   const [written, setWritten] = useState<WrittenLetter | null>(saved?.data.written ?? null);
   // What failed, so that trying again does not need anything said again.
-  const failed = useRef<(() => void) | null>(null);
+  const [retry, setRetry] = useState<(() => void) | null>(null);
 
   const opening = paper.length > 0 ? t("replyIntro") : t("letterIntro");
   const fact = questions[asked];
   const question = fact && t(`ask_${fact}`);
 
   async function run(next: Step, work: () => Promise<void>) {
-    failed.current = null;
+    setRetry(null);
     setError(null);
     setStep(next);
     try {
       await work();
     } catch (cause) {
-      failed.current = () => void run(next, work);
+      setRetry(() => () => void run(next, work));
       setError(toErrorCode(cause));
     } finally {
       setStep(null);
@@ -148,11 +148,11 @@ export function WriteLetter({ language, savedId }: { language: LanguageCode; sav
     );
   }
 
-  if (error && failed.current) {
+  if (error && retry) {
     return (
       <>
         <ErrorMessage code={error} />
-        <button type="button" onClick={failed.current} className="mt-5 min-h-16 w-full rounded-xl bg-leaf px-4 text-xl font-bold text-white active:bg-leaf-dark">
+        <button type="button" onClick={retry} className="mt-5 min-h-16 w-full rounded-xl bg-leaf px-4 text-xl font-bold text-white active:bg-leaf-dark">
           {t("tryAgain")}
         </button>
       </>
