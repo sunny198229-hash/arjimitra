@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import type { LanguageCode } from "@/config/languages";
 import type { ExplainedPaper } from "@/lib/browser-api";
+import type { Carried } from "@/lib/carried";
 import type { Said } from "@/lib/letter";
 import type { PaperAnswer } from "@/lib/paper";
 import type { PaperData } from "@/lib/storage/session-store";
@@ -13,7 +14,7 @@ type Session = {
   /** The last explained paper and the questions asked about it */
   paper: { id: string; source?: PaperData["source"]; result: ExplainedPaper; language: LanguageCode; turns: PaperTurn[] } | null;
   /** What a new letter can start from, so nobody has to say it twice */
-  letterStart: { paper: string[]; said: Said[] } | null;
+  letterStart: { paper: string[]; said: Said[]; carried?: Carried } | null;
 };
 
 type SessionState = Session & { update: (change: Partial<Session>) => void };

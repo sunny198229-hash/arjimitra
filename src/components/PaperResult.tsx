@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { LanguageCode } from "@/config/languages";
 import { askAboutPaper, toErrorCode, type ExplainedPaper } from "@/lib/browser-api";
+import { carriedFrom } from "@/lib/carried";
 import type { ErrorCode } from "@/lib/errors";
 import type { Fact, PaperAnswer } from "@/lib/paper";
 import { splitSentences } from "@/lib/split-text";
@@ -92,7 +93,7 @@ export function PaperResult({ paper, written, language, onAnother, onExplainAgai
       .map((turn) => splitSentences(turn.question).filter((sentence) => !/[?\u061f]$/.test(sentence)).join(" "))
       .filter(Boolean)
       .map((answer) => ({ question: "Said while asking about the paper", answer }));
-    session.update({ letterStart: { paper: lines, said: said.slice(-8) } });
+    session.update({ letterStart: { paper: lines, said: said.slice(-8), carried: carriedFrom(e, lines) } });
     router.push("/letter");
   }
 

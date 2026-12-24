@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ErrorMessage } from "@/components/AppScreen";
+import { CarriedCard } from "@/components/CarriedCard";
 import { useLanguage } from "@/components/LanguageProvider";
 import { LetterResult, OfficeLanguage } from "@/components/LetterResult";
 import { ListenButton } from "@/components/ListenButton";
@@ -27,7 +28,8 @@ export function WriteLetter({ language, savedId }: { language: LanguageCode; sav
     const found = savedId ? savedWork().get(savedId) : null;
     return found?.data.mode === "letter" ? { title: found.title, language: found.language, data: found.data } : null;
   });
-  const [paper] = useState(saved?.data.paper ?? letterStart?.paper ?? []);
+  const [carried, setCarried] = useState(saved ? undefined : letterStart?.carried);
+  const [paper, setPaper] = useState(saved?.data.paper ?? letterStart?.paper ?? []);
   const [said, setSaid] = useState<Said[]>(saved?.data.said ?? letterStart?.said ?? []);
   const [officeLanguage, setOfficeLanguage] = useState<LanguageCode>(saved?.data.officeLanguage ?? "en-IN");
   const [questions, setQuestions] = useState<LetterFact[]>([]);
@@ -113,6 +115,21 @@ export function WriteLetter({ language, savedId }: { language: LanguageCode; sav
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, with what the screen opened with
   }, []);
 
+  /** Keeps nothing from the paper, for a letter about something else. */
+  function startBlank() {
+    speech.stop();
+    update({ letterStart: null });
+    setCarried(undefined);
+    setPaper([]);
+    setSaid([]);
+    setQuestions([]);
+    setAsked(0);
+    setRetry(null);
+    setError(null);
+  }
+
+  const card = carried && <CarriedCard facts={carried} onClear={step ? undefined : startBlank} />;
+
   function startOver() {
     speech.stop();
     update({ letterStart: null });
@@ -121,10 +138,13 @@ export function WriteLetter({ language, savedId }: { language: LanguageCode; sav
 
   if (step) {
     return (
-      <section className="mt-16 text-center" role="status">
-        <div className="mx-auto size-20 animate-spin rounded-full border-8 border-line border-t-leaf motion-reduce:animate-none" />
-        <p className="mt-6 text-2xl font-bold">{t(step)}</p>
-      </section>
+      <>
+        {card}
+        <section className="mt-16 text-center" role="status">
+          <div className="mx-auto size-20 animate-spin rounded-full border-8 border-line border-t-leaf motion-reduce:animate-none" />
+          <p className="mt-6 text-2xl font-bold">{t(step)}</p>
+        </section>
+      </>
     );
   }
 
@@ -151,6 +171,7 @@ export function WriteLetter({ language, savedId }: { language: LanguageCode; sav
   if (error && retry) {
     return (
       <>
+        {card}
         <ErrorMessage code={error} />
         <button type="button" onClick={retry} className="mt-5 min-h-16 w-full rounded-xl bg-leaf px-4 text-xl font-bold text-white active:bg-leaf-dark">
           {t("tryAgain")}
@@ -162,6 +183,7 @@ export function WriteLetter({ language, savedId }: { language: LanguageCode; sav
   if (question) {
     return (
       <>
+        {card}
         <p className="mt-4 text-lg font-semibold text-muted">
           {t("question")}{" "}
           <span dir="ltr" className="tabular-nums">
@@ -183,6 +205,7 @@ export function WriteLetter({ language, savedId }: { language: LanguageCode; sav
 
   return (
     <>
+      {card}
       <h1 className="mt-4 text-2xl font-bold">{t("writeLetter")}</h1>
       <p className="mt-2 text-xl">{opening}</p>
       <div className="mt-4 mb-6">
