@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+/* The phone's own fonts already cover Indian scripts, so nothing is downloaded. */
+@theme {
+  --font-sans: system-ui, "Noto Sans", "Nirmala UI", "Noto Nastaliq Urdu", sans-serif;
+  --color-counter: #f4f7f3;
+  --color-ink: #16231d;
+  --color-muted: #4a5a52;
+  --color-line: #c3cfc7;
+  --color-leaf: #0f5c4a;
+  --color-leaf-dark: #0a4537;
+  --color-marigold: #f5b82e;
+  --color-alert: #9c2b1c;
+}
+
+body {
+  background: var(--color-counter);
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+/* Urdu script needs more height between lines. */
+[dir="rtl"] body {
+  line-height: 2;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-marigold);
+  outline-offset: 3px;
+}
+
+.recording {
+  animation: pulse-ring 1.4s ease-out infinite;
+}
+
+@keyframes pulse-ring {
+  from {
+    box-shadow: 0 0 0 0 rgb(245 184 46 / 0.6);
+  }
+  to {
+    box-shadow: 0 0 0 28px rgb(245 184 46 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recording {
+    animation: none;
+    box-shadow: 0 0 0 8px rgb(245 184 46 / 0.5);
+  }
+}
